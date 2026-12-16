@@ -85,6 +85,9 @@ class TrainingRun:
         if not self.batches:
             raise ValueError("Not enough pairs for one batch.")
         self.encoder = new_encoder(engine, progress.seed) if encoder is None else encoder.train()
+        # Plain SGD never changes unused vocabulary rows. Avoid building and scanning
+        # a dense 250,037 × 384 gradient for a few hundred token IDs per batch.
+        self.encoder.embeddings.word_embeddings.sparse = True
         self.trainable = sum(w.numel() for w in self.encoder.parameters() if w.requires_grad)
         self.version = uuid4().hex
         self.epoch = 0
@@ -142,6 +145,9 @@ class TrainingRun:
     def _backward(self):
         self.encoder.zero_grad(set_to_none=True)
         self.loss.backward()
+        # Sum repeated tokens before computing the norm and applying SGD once per row.
+        words = self.encoder.embeddings.word_embeddings.weight
+        words.grad = words.grad.coalesce()
         groups = [self.encoder.embeddings, *self.encoder.encoder.layer]
         norms = [torch.stack([p.grad.norm() for p in g.parameters()]).norm().item() for g in groups]
         if not all(map(math.isfinite, norms)):

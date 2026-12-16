@@ -181,7 +181,7 @@
 }
 .training-chart {
   display: grid;
-  grid-template-columns: 180px 1fr;
+  grid-template-columns: 194px 1fr;
   gap: 24px;
 }
 .loss-summary {
@@ -205,6 +205,35 @@
 .loss-summary b {
   font: 500 12px var(--mono);
   color: var(--text);
+}
+.loss-summary .trend-key {
+  gap: 4px;
+}
+.trend-key label {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.trend-key select {
+  min-height: 26px;
+  padding: 0 15px 0 0;
+  font-size: 12px;
+  appearance: none;
+  border: 0;
+  width: auto;
+}
+.trend-key svg {
+  width: 13px;
+  height: 13px;
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+.trend-key select:hover {
+  color: var(--text);
+}
+.loss-summary .trend-key b {
+  color: var(--green);
 }
 .loss-plot {
   position: relative;
@@ -251,6 +280,13 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+.plot-interaction polyline {
+  stroke-linejoin: round;
+  fill: none;
+}
+.plot-interaction .trend-dot {
+  background: var(--green);
 }
 .plot-interaction i {
   position: absolute;
@@ -477,6 +513,10 @@
     display: grid;
     gap: 4px;
     text-align: right;
+  }
+  .trend-key select {
+    min-height: 20px;
+    font-size: 11px;
   }
   .loss-summary strong {
     font-size: 22px;

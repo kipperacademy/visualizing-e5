@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowRight, FileText, MessageSquareText } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowRight, ChevronDown, FileText, MessageSquareText } from 'lucide-react'
 import { fmt, pct } from './lessons'
 import { Pager } from './Steps'
 import { VectorCard } from './Overview'
@@ -40,26 +40,53 @@ export type Snapshot = {
 type Trace = Snapshot['trace']
 export const count = (v: number) => v.toLocaleString('en-US')
 
+function lossSeries(values: number[], windowSize: number) {
+  // Average the actual updates, before reducing either line for the SVG.
+  let sum = 0
+  const averages = values.map((v, i) => {
+    sum += v
+    if (i >= windowSize) sum -= values[i - windowSize]
+    return sum / Math.min(i + 1, windowSize)
+  })
+  const max = Math.max(1, Math.ceil(values.reduce((a, b) => Math.max(a, b), 0)))
+  const x = (i: number) => (100 * i) / Math.max(values.length - 1, 1)
+  const y = (value: number) => 100 * (1 - value / max)
+
+  // Preserve peaks and troughs in the raw series, even for a long training run.
+  const stride = Math.ceil(values.length / 800)
+  function line(series: number[]) {
+    const points: string[] = []
+    const add = (i: number) => points.push(x(i) + ',' + y(series[i]))
+    if (series.length) add(0)
+    for (let i = 1; i < series.length - 1; i += stride) {
+      let low = i,
+        high = i
+      const end = Math.min(i + stride, series.length - 1)
+      for (let j = i + 1; j < end; j++) {
+        if (series[j] < series[low]) low = j
+        if (series[j] > series[high]) high = j
+      }
+      add(Math.min(low, high))
+      if (low !== high) add(Math.max(low, high))
+    }
+    if (series.length > 1) add(series.length - 1)
+    return points.join(' ')
+  }
+  return { raw: line(values), trend: line(averages), averages, max, x, y }
+}
+
 export function LossChart({ values, pending }: { values: number[]; pending?: number }) {
   const [focus, setFocus] = useState<number | null>(null)
   const n = values.length
   const ix = Math.min(focus ?? n - 1, n - 1)
-  const recent = values.slice(-10)
+  const [windowSize, setWindowSize] = useState(10)
   const preview = focus === null && pending !== undefined
   const displayed = preview ? pending : values[ix]
-  const max = Math.max(1, Math.ceil(values.reduce((a, b) => Math.max(a, b), 0)))
-  const x = (i: number) => (100 * i) / Math.max(n - 1, 1)
-  const y = (i: number) => 100 * (1 - values[i] / max)
-  // Bound SVG complexity on long runs. Keep the exact history for inspection.
-  const stride = Math.max(1, Math.ceil(n / 800))
-  const points = []
-  for (let i = 0; i < n - 1; i += stride) {
-    let sum = 0
-    const end = Math.min(i + stride, n - 1)
-    for (let k = i; k < end; k++) sum += values[k]
-    points.push([x(i), 100 * (1 - sum / ((end - i) * max))])
-  }
-  if (n) points.push([x(n - 1), y(n - 1)])
+  const { raw, trend, averages, max, x, y } = useMemo(
+    () => lossSeries(values, windowSize),
+    [values, windowSize],
+  )
+  const average = averages[ix]
   return (
     <section className="training-chart full-card" aria-label="Loss history">
       <div className="loss-summary">
@@ -72,9 +99,22 @@ export function LossChart({ values, pending }: { values: number[]; pending?: num
         <div className="line">
           Updates <b>{count(n)}</b>
         </div>
-        <div className="line">
-          Last {recent.length || 10} avg{' '}
-          <b>{n ? fmt(recent.reduce((a, b) => a + b, 0) / recent.length) : '—'}</b>
+        <div className="line trend-key">
+          <label title="Mean loss over this many completed updates, ending at the highlighted point.">
+            <select
+              aria-label="Moving average window"
+              value={windowSize}
+              onChange={(e) => setWindowSize(+e.target.value)}
+            >
+              {[10, 25, 50, 100].map((size) => (
+                <option key={size} value={size}>
+                  {size}-step avg
+                </option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden="true" />
+          </label>
+          <b>{n ? fmt(average) : '—'}</b>
         </div>
       </div>
       <div className="loss-plot">
@@ -94,7 +134,7 @@ export function LossChart({ values, pending }: { values: number[]; pending?: num
             aria-valuemin={1}
             aria-valuemax={n}
             aria-valuenow={ix + 1}
-            aria-valuetext={'Update ' + (ix + 1) + ': ' + fmt(values[ix])}
+            aria-valuetext={`Update ${ix + 1}: loss ${fmt(values[ix])}, ${windowSize}-step average ${fmt(average)}`}
             onPointerMove={(e) => {
               const box = e.currentTarget.getBoundingClientRect()
               setFocus(
@@ -117,22 +157,28 @@ export function LossChart({ values, pending }: { values: number[]; pending?: num
                   <stop offset="1" stopColor="currentColor" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <polygon points={[[0, 100], ...points, [x(n - 1), 100]].join(' ')} fill="url(#loss-fill)" />
+              <polygon points={`0,100 ${raw} ${x(n - 1)},100`} fill="url(#loss-fill)" />
               <polyline
-                points={points.join(' ')}
+                points={raw}
                 vectorEffect="non-scaling-stroke"
-                strokeWidth="2"
-                strokeLinejoin="round"
-                fill="none"
                 stroke="currentColor"
+                strokeOpacity="0.78"
+                strokeWidth="1.5"
+              />
+              <polyline
+                points={trend}
+                vectorEffect="non-scaling-stroke"
+                stroke="var(--green)"
+                strokeWidth="2.5"
               />
             </svg>
-            <i style={{ left: x(ix) + '%', top: y(ix) + '%' }} />
+            {ix > 0 && <i className="trend-dot" style={{ left: x(ix) + '%', top: y(average) + '%' }} />}
+            <i style={{ left: x(ix) + '%', top: y(values[ix]) + '%' }} />
           </div>
         )}
         <div className="plot-axis">
           <span>{n ? '1' : '0'}</span>
-          <span>{stride > 1 ? 'Avg per ' + count(stride) + ' updates' : 'Update'}</span>
+          <span>Update</span>
           <span>{n > 1 ? count(n) : ''}</span>
         </div>
       </div>

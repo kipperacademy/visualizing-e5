@@ -260,6 +260,13 @@ export function FullTraining({ nav, showPaper, blocked, infer }: Props) {
   const [duration, setDuration] = useState(20)
   const [target, playTo] = useState<number | null>(null)
   const playing = target !== null
+  const [timestamps, setTimestamps] = useState<number[]>([])
+  const maxPlaying = playing && speed === 0
+  useEffect(() => {
+    if (maxPlaying) setTimestamps([performance.now()])
+  }, [maxPlaying])
+  const elapsed = timestamps.length > 1 ? timestamps[timestamps.length - 1] - timestamps[0] : 0
+  const updatesPerSecond = elapsed > 0 ? ((timestamps.length - 1) * 1000) / elapsed : 0
 
   function display(data: Run | null) {
     setRun(data)
@@ -323,6 +330,10 @@ export function FullTraining({ nav, showPaper, blocked, infer }: Props) {
     void act('advance', async () => {
       const next = await request<Snapshot>('full/advance', undefined, { version: run.version, wholeBatch })
       const history = next.step === run.step ? run.history : [...run.history, next.trace.loss!]
+      if (maxPlaying) {
+        const now = performance.now()
+        setTimestamps((previous) => [...previous.slice(-10), now])
+      }
       setRun({ ...next, history })
       setView(wholeBatch ? 'loss' : next.phase)
       if (target !== null && next.step >= target) playTo(null)
@@ -332,7 +343,11 @@ export function FullTraining({ nav, showPaper, blocked, infer }: Props) {
   // the entire forward/backward/update loop for exactly one batch per request.
   useEffect(() => {
     if (!playing || busy || blocked || overlay) return
-    const timer = window.setTimeout(() => advance(speed === 0), speed === 0 ? 0 : 3000 / speed)
+    if (maxPlaying) {
+      advance(true)
+      return
+    }
+    const timer = window.setTimeout(() => advance(false), 3000 / speed)
     return () => clearTimeout(timer)
   })
 
@@ -500,13 +515,24 @@ export function FullTraining({ nav, showPaper, blocked, infer }: Props) {
                 </div>
               </footer>
               <p className="speed-hint">
-                {playing ? 'Stopping at update ' + count(target) + '. ' : ''}
-                {speed === 0
-                  ? 'Max trains whole batches without delays.'
-                  : 'Auto-play performs each operation. Choose Max for continuous batches.'}{' '}
-                {run.phase === 'update'
-                  ? 'Batch complete. Next: build a batch.'
-                  : 'Next: ' + labels[phases[phases.indexOf(run.phase) + 1]] + '.'}
+                {maxPlaying ? (
+                  <strong>
+                    {updatesPerSecond
+                      ? `${updatesPerSecond.toFixed(2)} updates/s · ${(updatesPerSecond * run.settings.batchSize).toFixed(1)} pairs/s`
+                      : 'Measuring training speed…'}{' '}
+                    ·{' '}
+                  </strong>
+                ) : (
+                  <>
+                    {speed === 0
+                      ? 'Max trains whole batches without delays.'
+                      : 'Auto-play performs each operation. Choose Max for continuous batches.'}{' '}
+                    {run.phase === 'update'
+                      ? 'Batch complete. Next: build a batch.'
+                      : 'Next: ' + labels[phases[phases.indexOf(run.phase) + 1]] + '.'}{' '}
+                  </>
+                )}
+                {playing && 'Stopping at update ' + count(target) + '.'}
               </p>
               <Inspector key={refresh} run={run} view={view} showLoss={() => inspect('loss')} />
             </>

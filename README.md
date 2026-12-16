@@ -37,7 +37,13 @@ Abra **[http://127.0.0.1:8000](http://127.0.0.1:8000)**. Na primeira execução,
 
 Para cada pergunta, só a passagem do mesmo par é marcada como positiva. O modelo divide os cossenos pela temperatura de `0,01` e aplica *softmax*. A perda de cada pergunta é `−ln(probabilidade da passagem positiva)`. A média dessas perdas é a **InfoNCE** do lote. Com quatro candidatos de mesma pontuação, a probabilidade é 1/4 e a perda é `ln(4) ≈ 1,3863`. Tente encontrar uma pergunta que tenha ficado abaixo desse valor.
 
-O gráfico registra a perda calculada **antes** de cada atualização concluída. Passe o mouse ou use as setas sobre o gráfico para ler uma medida específica. A curva pode subir entre lotes: os exemplos mudam e há *dropout* de 10%. A média das últimas dez atualizações ajuda a ver a tendência. Uma perda baixa não garante boa busca em textos novos.
+O gráfico registra a perda calculada **antes** de cada atualização concluída. Passe o mouse ou use as setas sobre o gráfico para ler uma medida específica. A linha roxa mostra a perda de cada lote e a verde mostra a média móvel das últimas **10, 25, 50 ou 100 atualizações**. Escolha a janela no seletor ao lado do gráfico. No começo, a média usa apenas os lotes já concluídos. A curva pode subir entre lotes: os exemplos mudam e há *dropout* de 10%. Uma perda baixa não garante boa busca em textos novos.
+
+### Velocidade de treino
+
+**Max** inicia o lote seguinte assim que o anterior termina, sem o intervalo das explicações. A tela mostra as atualizações e os pares por segundo nas últimas dez atualizações. A velocidade depende da CPU, dos comprimentos dos textos e do tamanho do lote. Compare **pares por segundo**, não apenas lotes por segundo, se mudar o tamanho do lote.
+
+No treino completo, o gradiente da tabela de palavras é esparso. O PyTorch soma as contribuições de cada token repetido e só precisa atualizar as linhas dos tokens usados no lote. Isso evita materializar um gradiente de cerca de 384 MB cheio de zeros. A tabela continua treinável por inteiro e o arquivo salvo contém todos os pesos.
 
 ### Como continuar depois
 

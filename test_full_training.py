@@ -87,12 +87,25 @@ def test_scratch_run(lab, tmp_path):
     def discard(state):
         assert lab.post("/api/full/discard", json={"version": state["version"]}).is_success
 
+    words = model.embeddings.word_embeddings.weight
+    inputs = app.state.run.inputs
+    used = inputs.input_ids[inputs.attention_mask.bool()].unique()
+    untouched = words[engine.tokenizer.pad_token_id].detach().clone()
     first = run["version"]
     for phase in ["encode", "loss", "backward", "update"]:
         run = advance(run)
         assert run["phase"] == phase and run["step"] == int(phase == "update")
         if phase != "update":
             assert all(torch.equal(a, b) for a, b in zip(initial, params))
+        if phase == "backward":
+            # Repeated tokens (including <s> in every text) must have one summed
+            # gradient each. Rows absent from the batch have no SGD step.
+            grad = words.grad
+            assert grad.is_sparse and grad.is_coalesced()
+            assert torch.equal(grad.indices()[0], used)
+            expected_words = words.detach()[used] - settings["lr"] * grad.values()
+    torch.testing.assert_close(words.detach()[used], expected_words)
+    assert torch.equal(words[engine.tokenizer.pad_token_id], untouched)
     assert lab.post("/api/full/advance", json={"version": first}).status_code == 409
     assert all(not torch.equal(a, b) for a, b in zip(initial, params))
     trace = run["trace"]
