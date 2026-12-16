@@ -1,0 +1,54 @@
+{
+  "pretrain": [
+    {
+      "query": ["EN", "Why is the sky blue?"],
+      "passage": ["ES", "La atmósfera dispersa más la luz azul que la roja."]
+    },
+    {
+      "query": ["PT", "Por que o pôr do sol é vermelho?"],
+      "passage": ["EN", "At sunset, light crosses more air, scattering blue and leaving red."]
+    },
+    {
+      "query": ["FR", "Les phases de la Lune"],
+      "passage": ["EN", "We see different portions of the Moon’s sunlit half as it orbits Earth."]
+    },
+    {
+      "query": ["EN", "What causes ocean tides?"],
+      "passage": ["PT", "As marés são causadas pela atração da Lua e do Sol."]
+    }
+  ],
+  "finetune": [
+    {
+      "query": ["EN", "What is the capital of Brazil?"],
+      "passage": ["PT", "Brasília é a capital federal do Brasil desde 1960."],
+      "negatives": [
+        ["PT", "São Paulo é a maior cidade do Brasil."],
+        ["EN", "Brazil is the largest country in South America."]
+      ]
+    },
+    {
+      "query": ["ES", "¿Cuál era la capital de Brasil en 1959?"],
+      "passage": ["EN", "Rio de Janeiro was the capital of Brazil until 1960."],
+      "negatives": [
+        ["ES", "Salvador fue la primera capital de Brasil, hasta 1763."],
+        ["PT", "Rio de Janeiro é uma cidade no sudeste brasileiro."]
+      ]
+    },
+    {
+      "query": ["PT", "Qual é a capital da Austrália?"],
+      "passage": ["EN", "The national capital of Australia is Canberra."],
+      "negatives": [
+        ["EN", "Sydney is the largest city in Australia."],
+        ["PT", "A Austrália fica na Oceania."]
+      ]
+    },
+    {
+      "query": ["FR", "Quelle est la capitale du Canada ?"],
+      "passage": ["EN", "Ottawa is the capital city of Canada."],
+      "negatives": [
+        ["FR", "Toronto est la capitale de la province de l’Ontario."],
+        ["EN", "Canada has two official languages."]
+      ]
+    }
+  ]
+}

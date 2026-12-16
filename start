@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  npm ci --no-fund --no-audit
+fi
+npm run build
+echo "Starting E5 Lab at http://127.0.0.1:8000 (first launch downloads the ~470 MB E5 model)."
+exec uv run python app.py

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111111" />
+    <meta
+      name="description"
+      content="Explore multilingual E5 embeddings, from pre-training and fine-tuning to local inference, in Kipper Academy’s interactive E5 Lab."
+    />
+    <title>E5 Lab · Multilingual embeddings · Kipper Academy</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Resolve the Academy preference before the stylesheet or React can paint.
+      ;(() => {
+        const root = document.documentElement
+        const media = matchMedia('(prefers-color-scheme: light)')
+        function paint() {
+          const mode = root.dataset.themeMode
+          const light = mode === 'light' || (mode === 'system' && media.matches)
+          root.style.colorScheme = root.dataset.theme = light ? 'light' : 'dark'
+          document.querySelector('meta[name="theme-color"]').content = light ? '#fbf6ea' : '#111111'
+        }
+        let saved
+        try {
+          saved = localStorage.getItem('ka-theme')
+        } catch {
+          /* Storage may be blocked. */
+        }
+        root.dataset.themeMode = saved === 'light' || saved === 'system' ? saved : 'dark'
+        paint()
+        media.addEventListener('change', paint)
+        new MutationObserver(paint).observe(root, { attributeFilter: ['data-theme-mode'] })
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

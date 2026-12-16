@@ -1,0 +1,16 @@
+[project]
+name = "e5-lab"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "torch==2.9.1",
+    "transformers==4.57.6",
+    "fastapi>=0.121,<1",
+    "uvicorn>=0.38,<1",
+    "sentencepiece>=0.2.1",
+    "requests>=2.32,<3",
+    "safetensors>=0.5,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=9", "httpx2>=2"]
