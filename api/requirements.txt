@@ -1,0 +1,6 @@
+# Vercel, Python 3.12 x86_64. PyPI's default Linux wheel also installs CUDA.
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.9.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=7417d8c565f219d3455654cb431c6d892a3eb40246055e14d645422de13b9ea1
+fastapi==0.168.1
+transformers==4.57.6
+safetensors>=0.5,<1
+sentencepiece>=0.2.1

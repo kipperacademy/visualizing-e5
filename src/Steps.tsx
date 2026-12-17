@@ -1,6 +1,37 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Plus, RefreshCw, Trash2, Zap } from 'lucide-react'
-import { examples, fmt, pct, type Input, type Run, type Trace, type Training } from './lessons'
+import {
+  examples,
+  fmt,
+  pct,
+  sampleLanguage,
+  type Input,
+  type Run,
+  type Stage,
+  type Trace,
+  type Training,
+} from './lessons'
+import { hosted } from './api'
+
+export function ModeHeading({ mode }: { mode: Stage | 'full' }) {
+  const title = mode === 'full' ? 'Full training' : mode === 'inference' ? 'Inference' : 'Training'
+  const guide = mode === 'full' ? 'full-training' : mode === 'inference' ? 'inference' : 'training'
+  return (
+    <div className="mode-heading">
+      <h2>
+        {title}
+        {mode !== 'full' && ' pipeline'}
+      </h2>
+      <a href={`/${guide}/`} target="_blank" rel="noopener">
+        {title} guide
+      </a>
+    </div>
+  )
+}
+
+function SampleText({ trace }: { trace: Trace }) {
+  return <bdi lang={trace.language.toLowerCase() || sampleLanguage(trace.text)}>{trace.text}</bdi>
+}
 
 function DataScroll({
   label,
@@ -13,9 +44,11 @@ function DataScroll({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [overflow, setOverflow] = useState(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current!
-    const observer = new ResizeObserver(() => setOverflow(element.scrollWidth > element.clientWidth))
+    const measure = () => setOverflow(element.scrollWidth > element.clientWidth)
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
@@ -89,6 +122,7 @@ export function Inputs({ draft, change }: { draft: Input; change: (val: Input) =
         rows={1}
         dir="auto"
         id="query"
+        lang={sampleLanguage(draft.query)}
         placeholder="Enter a question"
         value={draft.query}
         maxLength={300}
@@ -113,6 +147,7 @@ export function Inputs({ draft, change }: { draft: Input; change: (val: Input) =
             dir="auto"
             aria-label={'Passage ' + (i + 1)}
             placeholder="Enter a candidate passage"
+            lang={sampleLanguage(p)}
             value={p}
             maxLength={300}
             onChange={(e) =>
@@ -128,7 +163,29 @@ export function Inputs({ draft, change }: { draft: Input; change: (val: Input) =
           </button>
         </div>
       ))}
-      <small>Prefixes are added automatically. Up to 64 tokens per text in this viewer.</small>
+      <small id="input-notice">
+        {hosted && (
+          <>
+            <strong>{__E5_NOTICE__.text}</strong>{' '}
+            {__E5_NOTICE__.privacyUrl && (
+              <a href={__E5_NOTICE__.privacyUrl} target="_blank" rel="noopener noreferrer">
+                Privacy policy
+              </a>
+            )}{' '}
+            <a
+              href="https://github.com/kipperacademy/visualizing-e5#readme"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Run locally instead
+            </a>
+            .
+            <br />
+          </>
+        )}
+        We add <code>query:</code> and <code>passage:</code> automatically. This viewer allows 300 characters
+        and 64 tokens per text, including the prefix and special tokens in the token count.
+      </small>
     </div>
   )
 }
@@ -143,7 +200,7 @@ export function Batch({ run, pair, setPair }: { run: Run; pair: number; setPair:
         {run.traces.slice(0, n).map((t, i) => (
           <button key={i} onClick={() => setPair(i)} aria-pressed={i === pair}>
             <b>Q{i + 1}</b>
-            {t.text}
+            <SampleText trace={t} />
           </button>
         ))}
       </div>
@@ -155,14 +212,14 @@ export function Batch({ run, pair, setPair }: { run: Run; pair: number; setPair:
           <>
             <div className="positive">
               <b>Positive</b>
-              {run.traces[n + pair].text}
+              <SampleText trace={run.traces[n + pair]} />
             </div>
-            {mined.options.map(([, text], j) => (
+            {mined.options.map(([lang, text], j) => (
               <div key={j} className={mined.winner === j ? 'hard' : ''}>
                 <b>
                   {mined.winner === j ? 'Hard negative' : 'Not selected'} · {fmt(mined.scores[j])}
                 </b>
-                {text}
+                <bdi lang={lang.toLowerCase()}>{text}</bdi>
               </div>
             ))}
           </>
@@ -172,7 +229,7 @@ export function Batch({ run, pair, setPair }: { run: Run; pair: number; setPair:
               <b>
                 P{i + 1} · {i === pair ? 'Positive' : 'Negative'}
               </b>
-              {t.text}
+              <SampleText trace={t} />
             </div>
           ))
         )}
@@ -188,7 +245,7 @@ export function Tokens({ trace, query }: { trace: Trace; query: boolean }) {
       <div className="eyebrow">Input text</div>
       <p className="raw">
         <b>{query ? 'query' : 'passage'}: </b>
-        <bdi>{trace.text}</bdi>
+        <SampleText trace={trace} />
       </p>
       <div className="eyebrow">{trace.ids.length} tokens · vocabulary IDs</div>
       <div className="token-grid">
@@ -217,7 +274,7 @@ export function Attention({ trace }: { trace: Trace }) {
         <strong>Transformer layer</strong>
         <span className="muted">Mean of 12 heads</span>
       </div>
-      <div className="layers">
+      <div className="layers" role="group" aria-label="Transformer layer">
         {trace.attention.map((_, i) => (
           <button key={i} onClick={() => setLayer(i)} aria-pressed={i === layer}>
             {i + 1}
@@ -227,9 +284,17 @@ export function Attention({ trace }: { trace: Trace }) {
       <p>
         Attention from <b>{trace.tokens[pos]}</b> to each token
       </p>
-      <DataScroll label="Attention weights" className="bars">
+      <DataScroll
+        label={`Layer ${layer + 1} attention from token ${pos}: ${trace.tokens[pos]}`}
+        className="bars"
+      >
         {trace.tokens.map((t, i) => (
-          <button key={i} onClick={() => setPos(i)} aria-pressed={i === pos}>
+          <button
+            key={i}
+            onClick={() => setPos(i)}
+            aria-pressed={i === pos}
+            aria-label={`Token ${i}: ${t}, ${pct(weights[i])} attention`}
+          >
             <small>{pct(weights[i])}</small>
             <span style={{ height: Math.max(1, (weights[i] * 105) / Math.max(...weights)) }} />
             <code dir="auto">{t}</code>
@@ -253,13 +318,19 @@ export function Pool({ trace }: { trace: Trace }) {
       </div>
       <input
         aria-label="Embedding coordinate"
+        aria-valuetext={`Dimension ${dim + 1} of 384: ${fmt(trace.vector[dim], 5)}`}
         type="range"
         min="0"
         max="383"
         value={dim}
         onChange={(e) => setDim(Number(e.target.value))}
       />
-      <div className="token-grid">
+      <div
+        className="token-grid"
+        role="region"
+        tabIndex={0}
+        aria-label={`Token values at dimension ${dim + 1}`}
+      >
         {col.map((v, i) => (
           <span key={i}>
             {trace.tokens[i]}
@@ -297,7 +368,7 @@ export function Matrix({ run, pair, setPair }: { run: Run; pair: number; setPair
           Low <i /> High
         </small>
       </div>
-      <DataScroll label="Cosine similarity">
+      <DataScroll label="Cosine similarity by query and passage. The diagonal marks matching pairs.">
         <div
           className="matrix-grid"
           style={{ gridTemplateColumns: `32px repeat(${run.scores[0].length}, 1fr)` }}
@@ -319,7 +390,7 @@ export function Matrix({ run, pair, setPair }: { run: Run; pair: number; setPair
                       background: `color-mix(in srgb, var(--matrix-high) ${100 * intensity}%, var(--matrix-low))`,
                     }}
                     aria-pressed={i === pair && col === j}
-                    aria-label={`Query ${i + 1}, ${j === n ? 'hard negative' : 'passage ' + (j + 1)}: ${fmt(value)}`}
+                    aria-label={`Query ${i + 1}, ${j === n ? 'hard negative' : 'passage ' + (j + 1)}${i === j ? ', intended match' : ''}: ${fmt(value)}`}
                     onClick={() => {
                       setPair(i)
                       setCol(j)
@@ -333,14 +404,14 @@ export function Matrix({ run, pair, setPair }: { run: Run; pair: number; setPair
           ))}
         </div>
       </DataScroll>
-      <div className="matrix-detail">
+      <div className="matrix-detail" aria-live="polite">
         <div>
           <b className="query">Q{pair + 1}</b>
-          {run.traces[pair].text}
+          <SampleText trace={run.traces[pair]} />
         </div>
         <div>
           <b className="passage">{col === n ? 'H' : 'P' + (col + 1)}</b>
-          {run.traces[col === n ? 2 * n + pair : n + col].text}
+          <SampleText trace={run.traces[col === n ? 2 * n + pair : n + col]} />
         </div>
       </div>
     </div>
@@ -354,7 +425,7 @@ export function Loss({ run, pair }: { run: Run; pair: number }) {
     <div className="panel loss">
       <div className="line">
         <strong>
-          Q{pair + 1} · {run.traces[pair].text}
+          Q{pair + 1} · <SampleText trace={run.traces[pair]} />
         </strong>
         <span>τ = {m.temperature}</span>
       </div>
@@ -420,7 +491,7 @@ export function Update({ m, apply, busy }: { m: Training; apply: () => void; bus
         <svg
           viewBox="-44 -10 540 149"
           role="img"
-          aria-label={'Loss by step: ' + m.history.map((v) => fmt(v)).join(', ')}
+          aria-label={`Batch loss: ${fmt(m.history[0])} initially, ${fmt(m.loss)} after ${count} updates.`}
         >
           {[0, 28, 56, 84, 112].map((y) => (
             <g key={y}>
@@ -445,6 +516,14 @@ export function Update({ m, apply, busy }: { m: Training; apply: () => void; bus
           ))}
         </svg>
       </DataScroll>
+      <details>
+        <summary>Loss values by step</summary>
+        <ol start={0}>
+          {m.history.map((value, i) => (
+            <li key={i}>{fmt(value)}</li>
+          ))}
+        </ol>
+      </details>
       <div className="line">
         <span>Layer 12 · {m.trainable.toLocaleString('en-US')} weights</span>
         <span>
@@ -526,7 +605,9 @@ export function Rank({ run }: { run: Run }) {
   return (
     <div className="panel rank">
       <strong className="query">Query</strong>
-      <p dir="auto">{run.traces[0].text}</p>
+      <p dir="auto">
+        <SampleText trace={run.traces[0]} />
+      </p>
       {sorted.map(({ score, i }, j) => (
         <div className={j === 0 ? 'positive' : ''} key={i}>
           <b>#{j + 1}</b>
@@ -535,7 +616,9 @@ export function Rank({ run }: { run: Run }) {
               P{i + 1}
               {j === 0 ? ' · Best match' : ''}
             </small>
-            <div dir="auto">{run.traces[i + 1].text}</div>
+            <div dir="auto">
+              <SampleText trace={run.traces[i + 1]} />
+            </div>
           </div>
           <code>{fmt(score)}</code>
         </div>

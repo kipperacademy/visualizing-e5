@@ -1,0 +1,87 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.800
+Por que o céu é azul?
+No E5 Lab da Kipper Academy,
+
+00:00:03.800 --> 00:00:07.500
+vou perguntar em inglês:
+“Why is the sky blue?”
+
+00:00:07.500 --> 00:00:11.500
+O primeiro trecho explica em espanhol
+que a atmosfera espalha
+
+00:00:11.500 --> 00:00:14.400
+mais a luz azul do que a vermelha.
+
+00:00:14.400 --> 00:00:18.900
+O segundo diz em inglês
+que o céu parece azul na foto.
+
+00:00:18.900 --> 00:00:21.000
+Qual você escolheria?
+
+00:00:21.000 --> 00:00:24.500
+Na versão online,
+o servidor recebe os textos.
+
+00:00:24.500 --> 00:00:27.500
+Use só exemplos públicos.
+
+00:00:27.500 --> 00:00:31.500
+Em Inference, clico em Run inference.
+
+00:00:31.500 --> 00:00:36.000
+O E5 Small usa a mesma rede
+para transformar cada texto
+
+00:00:36.000 --> 00:00:39.500
+em um vetor de 384 números.
+
+00:00:39.500 --> 00:00:44.000
+Ele compara esses vetores
+sem mudar os pesos do modelo.
+
+00:00:44.000 --> 00:00:47.500
+Em Rank results,
+o maior cosseno vem primeiro.
+
+00:00:47.500 --> 00:00:51.500
+Essa pontuação mede semelhança,
+não a chance de acerto.
+
+00:00:51.500 --> 00:00:55.000
+Veja se o primeiro colocado
+explica a cor do céu
+
+00:00:55.000 --> 00:00:58.000
+ou se apenas repete palavras da pergunta.
+
+00:00:58.000 --> 00:01:01.500
+O modelo ordena os trechos
+que fornecemos.
+
+00:01:01.500 --> 00:01:04.000
+Não escreve uma resposta.
+
+00:01:04.000 --> 00:01:08.500
+Agora traduzo só o primeiro trecho
+para o inglês e repito a busca.
+
+00:01:08.500 --> 00:01:13.000
+Compare a pontuação e a posição dele
+nas duas rodadas.
+
+00:01:13.000 --> 00:01:15.000
+A ordem mudou?
+
+00:01:15.000 --> 00:01:19.500
+Mesmo que não tenha mudado,
+vale conferir os números.
+
+00:01:19.500 --> 00:01:23.000
+Um exemplo não basta para dizer
+
+00:01:23.000 --> 00:01:27.000
+em qual idioma o modelo funciona melhor.

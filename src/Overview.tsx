@@ -110,7 +110,7 @@ function InputCard({ trace, query }: { trace: Trace; query: boolean }) {
         {query ? 'Query' : 'Passage'}
         <span className="language">{trace.language}</span>
       </div>
-      <div className="sentence" dir="auto">
+      <div className="sentence" dir="auto" lang={trace.language.toLowerCase()}>
         {trace.text}
       </div>
       <span className="port" />
@@ -134,16 +134,22 @@ export function VectorCard({ trace, query }: { trace: Pick<Trace, 'vector'>; que
         aria-valuemin={1}
         aria-valuemax={384}
         aria-valuenow={(dim ?? 0) + 1}
-        aria-valuetext={fmt(trace.vector[dim ?? 0], 5)}
+        aria-valuetext={`Dimension ${(dim ?? 0) + 1} of 384: ${fmt(trace.vector[dim ?? 0], 5)}`}
         onFocus={() => setDim((i) => i ?? 0)}
         onBlur={() => setDim(null)}
-        onMouseLeave={() => setDim(null)}
+        onMouseLeave={(e) => {
+          if (!e.currentTarget.matches(':focus')) setDim(null)
+        }}
         onKeyDown={(e) => {
           const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -48, ArrowDown: 48 }[e.key]
-          if (!offset) return
+          let next = dim ?? 0
+          if (e.key === 'Home') next = 0
+          else if (e.key === 'End') next = 383
+          else if (offset) next = Math.max(0, Math.min(383, next + offset))
+          else return
           e.preventDefault()
           e.stopPropagation()
-          setDim((i) => Math.max(0, Math.min(383, (i ?? 0) + offset)))
+          setDim(next)
         }}
       >
         {trace.vector.map((v, i) => (

@@ -1,0 +1,30 @@
+# Never upload a local session, credentials, working copies or build environments.
+.e5-lab/
+.venv/
+.vercel/
+.env*
+.worktrees/
+.git/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+*.log
+*.safetensors
+web-model/
+.DS_Store
+# Keep the build's geo/ sources and public/ assets; omit local evidence and fixtures.
+/docs/
+/tests/
+.agents/
+skills-lock.json
+# Only the stateless API runs on Vercel. It uses the CPU-only Python wheel.
+app.py
+pyproject.toml
+uv.lock
+start
+test_*.py
+prepare_*.py
+README.md

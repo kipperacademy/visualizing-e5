@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState, type ReactNode } from 'react'
+import { StrictMode, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowLeft,
@@ -32,6 +32,7 @@ import {
   Inputs,
   Loss,
   Matrix,
+  ModeHeading,
   Pager,
   Pool,
   Rank,
@@ -41,7 +42,8 @@ import {
 
 import { FullTraining } from './FullTraining'
 import { Modal } from './Modal'
-import { request } from './api'
+import { hosted, request } from './api'
+import { HostedTraining } from './HostedTraining'
 
 type Mode = Stage | 'full'
 type Overlay = 'details' | 'reset'
@@ -110,10 +112,14 @@ function Paper({ stage }: { stage: Mode }) {
       </p>
       <p>
         <strong>Full training</strong> is a separate experiment: the original tokenizer, random weights, all
-        12 layers and the embedding tables, dropout, and InfoNCE on public training data. It does not
-        reproduce the authors’ dataset mix, MiniLM initialization or teacher stage.
+        12 layers and the embedding tables, dropout, and InfoNCE on{' '}
+        {hosted ? 'eight example pairs' : 'public training data'}. It does not reproduce the authors’ dataset
+        mix, MiniLM initialization or teacher stage.
       </p>
       <div className="external">
+        <a href="/methodology/" target="_blank" rel="noopener">
+          Compare the lab and the paper <ArrowUpRight />
+        </a>
         <a href="https://arxiv.org/pdf/2402.05672v1" target="_blank" rel="noreferrer">
           Open report PDF <ArrowUpRight />
         </a>
@@ -131,14 +137,18 @@ function Lab({
   nav,
   showPaper,
   blocked,
-  initialModel,
+  checkpoint,
+  setCheckpoint,
+  onDirtyChange,
 }: {
   stage: Stage
   switchTo: (stage: Stage) => void
   nav: ReactNode
   showPaper: () => void
   blocked: boolean
-  initialModel: string
+  checkpoint: string
+  setCheckpoint: (name: string) => void
+  onDirtyChange: (dirty: boolean) => void
 }) {
   const training = stage !== 'inference'
   const [overlay, setOverlay] = useState<Overlay | null>(null)
@@ -160,10 +170,10 @@ function Lab({
   const [side, setSide] = useState(0)
   const [run, setRun] = useState<Run>()
   const [draft, setDraft] = useState<Input>(examples[0])
-  const [models, setModels] = useState<string[]>(initialModel ? [initialModel] : [])
-  const [checkpoint, setCheckpoint] = useState(initialModel)
+  const [models, setModels] = useState<string[]>(checkpoint ? [checkpoint] : [])
+  const [modelError, setModelError] = useState('')
   const [busy, setBusy] = useState(training)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<{ message: string; count: number } | null>(null)
   const [playing, play] = useState(false)
   const [speed, setSpeed] = useState(1)
   const abort = useRef<AbortController | null>(null)
@@ -172,19 +182,22 @@ function Lab({
   const id = lesson.id
   const updates = (run?.training?.history.length ?? 1) - 1
   const last = index === steps.length - 1
+  const edited = !examples.includes(draft)
+  const dirty = edited || updates > 0 || (busy && !!run)
+  useLayoutEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
   const invalid = !draft.query.trim() || draft.passages.some((t) => !t.trim())
 
   async function load(count = 0, next = 0) {
     abort.current?.abort()
     const controller = new AbortController()
     abort.current = controller
-    setError('')
+    setError(null)
     setBusy(true)
     try {
       const data = await request<Run>(
         training ? `training/${stage}?updates=${count}` : 'inference',
         controller.signal,
-        training ? undefined : { ...draft, checkpoint: checkpoint || null },
+        training ? undefined : checkpoint ? { ...draft, checkpoint } : draft,
       )
       if (!controller.signal.aborted) {
         setRun(data)
@@ -196,11 +209,15 @@ function Lab({
       }
     } catch (e) {
       if (!controller.signal.aborted) {
-        setError(
-          e instanceof TypeError
-            ? 'Local API unavailable. Start the lab with ./start and retry.'
-            : (e as Error).message,
-        )
+        setError({
+          count,
+          message:
+            e instanceof TypeError
+              ? hosted
+                ? 'Could not reach E5 Lab. Check your connection and retry.'
+                : 'Local API unavailable. Start the lab with ./start and retry.'
+              : (e as Error).message,
+        })
         play(false)
       }
     } finally {
@@ -208,14 +225,26 @@ function Lab({
     }
   }
   useEffect(() => {
-    if (training) void load()
-    else
-      void request<string[]>('full/models')
-        .then((names) =>
-          setModels(initialModel && !names.includes(initialModel) ? [initialModel, ...names] : names),
-        )
-        .catch(() => setError('Could not list saved models. Check that the local server is running.'))
-    return () => abort.current?.abort()
+    // Let StrictMode dispose its probe mount before starting the first request.
+    const controller = new AbortController()
+    const { signal } = controller
+    queueMicrotask(() => {
+      if (signal.aborted) return
+      if (training) void load()
+      else if (!hosted)
+        void request<string[]>('full/models', signal)
+          .then((names) => {
+            if (!signal.aborted)
+              setModels(checkpoint && !names.includes(checkpoint) ? [checkpoint, ...names] : names)
+          })
+          .catch(() => {
+            if (!signal.aborted) setModelError('Could not list saved models. Check the local server.')
+          })
+    })
+    return () => {
+      controller.abort()
+      abort.current?.abort()
+    }
   }, [])
 
   function move(to: number, auto = false) {
@@ -225,7 +254,7 @@ function Lab({
       if (!invalid) void load(0, to)
     } else {
       setIndex(to)
-      setError('')
+      setError(null)
     }
   }
   function reset() {
@@ -234,7 +263,7 @@ function Lab({
     setIndex(0)
     setSide(0)
     setPair(0)
-    setError('')
+    setError(null)
     if (training && (updates || !run)) {
       setRun(undefined)
       void load()
@@ -258,7 +287,11 @@ function Lab({
   useEffect(() => {
     function keys(e: KeyboardEvent) {
       if (overlay || blocked || e.metaKey || e.ctrlKey || e.altKey) return
-      if ((e.target as HTMLElement).matches('input,select,textarea')) return
+      const target = e.target as HTMLElement
+      if (target.matches('input,select,textarea,a') || e.defaultPrevented) return
+      if (!target.closest('#content') && target !== document.body) return
+      // Running inference sends text. Require explicit activation of Run or Auto-play.
+      if (id === 'input' && !run) return
       if (e.key === 'ArrowLeft') move(index - 1)
       if (e.key === 'ArrowRight' && !last) move(index + 1)
     }
@@ -276,8 +309,8 @@ function Lab({
     if (error)
       return (
         <div className="empty" role="alert">
-          {error}
-          <button className="button" onClick={() => (training ? load(updates, index) : setError(''))}>
+          {error.message}
+          <button className="button" onClick={() => (training ? load(error.count, index) : setError(null))}>
             {training ? 'Retry' : 'Edit inputs'}
           </button>
         </div>
@@ -287,6 +320,8 @@ function Lab({
         <Inputs
           draft={draft}
           change={(val) => {
+            if (edited && examples.includes(val) && !window.confirm('Replace your texts with an example?'))
+              return
             setDraft(val)
             setRun(undefined)
             play(false)
@@ -297,7 +332,7 @@ function Lab({
       return (
         <div className="empty" role="status">
           <LoaderCircle className="spin" />
-          Running multilingual-e5-small locally…
+          {hosted ? 'Running multilingual-e5-small on the server…' : 'Running multilingual-e5-small locally…'}
         </div>
       )
     const trace = run.traces[traceIndex]
@@ -342,7 +377,7 @@ function Lab({
           {nav}
           <div className="steps">
             <div className="line">
-              <h2 className="eyebrow">Walkthrough</h2>
+              <span className="eyebrow">Walkthrough</span>
               <select
                 className="step-menu"
                 aria-label="Walkthrough step"
@@ -362,7 +397,7 @@ function Lab({
                 aria-label="Restart walkthrough"
                 className="icon"
                 disabled={busy}
-                onClick={() => (updates ? setOverlay('reset') : reset())}
+                onClick={() => (dirty ? setOverlay('reset') : reset())}
               >
                 <RotateCcw />
               </button>
@@ -396,15 +431,18 @@ function Lab({
             ))}
           </div>
         </aside>
-        <main className="workspace-main" id="content" tabIndex={-1}>
+        <div className="workspace-main">
           <div className="page-content">
             <div className="page-header">
               <div>
-                <div className="model eyebrow" title="intfloat/multilingual-e5-small · local CPU">
+                <div
+                  className="model eyebrow"
+                  title={'intfloat/multilingual-e5-small · ' + (hosted ? 'server CPU' : 'local CPU')}
+                >
                   <i className={error ? 'offline' : busy ? 'pending' : ''} />
                   multilingual-e5-small
                 </div>
-                <h1>{training ? 'Training' : 'Inference'} pipeline</h1>
+                <ModeHeading mode={stage} />
               </div>
               {training ? (
                 <div className="stages" role="group" aria-label="Training stage">
@@ -427,7 +465,7 @@ function Lab({
                       play(false)
                       setRun(undefined)
                       setIndex(0)
-                      setError('')
+                      setError(null)
                     }}
                   >
                     <option value="">Original E5 weights</option>
@@ -437,9 +475,12 @@ function Lab({
                   </select>
                 </label>
               ) : (
-                <span className="local-info">Local inference · Original weights</span>
+                <span className="local-info">
+                  {hosted ? 'Server inference' : 'Local inference'} · Original weights
+                </span>
               )}
             </div>
+            {modelError && <p role="alert">{modelError}</p>}
             <dialog
               ref={workspace}
               open
@@ -501,7 +542,7 @@ function Lab({
                       Learn more
                     </button>
                   </div>
-                  <h2>{lesson.title}</h2>
+                  <h3>{lesson.title}</h3>
                   <p>{lesson.description}</p>
                 </div>
                 <footer>
@@ -510,6 +551,7 @@ function Lab({
                       className="auto"
                       aria-label={playing ? 'Pause' : 'Auto-play'}
                       disabled={!canPlay}
+                      aria-describedby={id === 'input' && !busy && !error ? 'input-notice' : undefined}
                       onClick={() => play(!playing)}
                     >
                       {playing ? <Pause /> : <Play />}
@@ -537,6 +579,7 @@ function Lab({
                     </button>
                     <button
                       className="button primary"
+                      aria-describedby={id === 'input' && !busy && !error ? 'input-notice' : undefined}
                       onClick={forward}
                       disabled={busy || !!error || (!run && training) || (id === 'input' && invalid)}
                     >
@@ -548,7 +591,7 @@ function Lab({
               </div>
             </dialog>
           </div>
-        </main>
+        </div>
       </div>
       {overlay === 'details' && (
         <Modal title={lesson.question} close={() => setOverlay(null)}>
@@ -566,9 +609,13 @@ function Lab({
       )}
       {overlay === 'reset' && (
         <Modal title="Restart this lesson?" close={() => setOverlay(null)}>
-          <p>
-            Discard {updates} local update{updates === 1 ? '' : 's'} and restore the original weights.
-          </p>
+          {training ? (
+            <p>
+              Discard {updates} lesson update{updates === 1 ? '' : 's'} and restore the original weights.
+            </p>
+          ) : (
+            <p>Discard your texts and restore the first example.</p>
+          )}
           <button className="button primary" onClick={reset}>
             Restart
           </button>
@@ -578,15 +625,76 @@ function Lab({
   )
 }
 
+function launchMode(): Mode {
+  const value = new URLSearchParams(location.search).get('mode')
+  return value === 'finetune' || value === 'full' || value === 'inference' ? value : 'pretrain'
+}
+
 function App() {
-  const [stage, setStage] = useState<Mode>('pretrain')
+  const [stage, setStage] = useState<Mode>(launchMode)
   const [model, setModel] = useState('')
+  const [dirty, setDirty] = useState(false)
   const [overlay, setOverlay] = useState<'help' | 'paper' | null>(null)
-  function switchTo(mode: Mode, name = '') {
-    setModel(name)
-    setStage(mode)
-    window.scrollTo(0, 0)
+  const entry = useRef<number>(history.state?.labEntry ?? 0)
+  const jump = useRef(location.hash === '#content')
+
+  useEffect(() => {
+    if (!jump.current) return
+    const frame = requestAnimationFrame(() => {
+      const content = document.getElementById('content')
+      content?.focus({ preventScroll: true })
+      content?.scrollIntoView()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [stage])
+
+  function canLeave() {
+    if (!dirty) return true
+    const changes =
+      stage === 'inference' ? 'your texts' : stage === 'full' ? 'this training replay' : 'lesson updates'
+    return window.confirm(`Switching modes discards ${changes}. Continue?`)
   }
+  function activate(mode: Mode) {
+    jump.current = true
+    setDirty(false)
+    setOverlay(null)
+    setStage(mode)
+  }
+  function switchTo(mode: Mode, name = '') {
+    if (mode === stage || !canLeave()) return
+    history.pushState({ labEntry: ++entry.current }, '', `/?mode=${mode}#content`)
+    if (mode === 'inference') setModel(name)
+    activate(mode)
+  }
+  useEffect(() => {
+    // Number same-document entries, including ordinary fragment links, so a
+    // canceled traversal can return to the exact entry without truncating Forward.
+    function markEntry() {
+      history.replaceState({ ...history.state, labEntry: entry.current }, '')
+    }
+    if (history.state?.labEntry == null) markEntry()
+    function pop() {
+      const mode = launchMode()
+      const next = history.state?.labEntry ?? entry.current + 1
+      if (mode !== stage && !canLeave()) {
+        history.go(entry.current - next)
+        return
+      }
+      entry.current = next
+      if (history.state?.labEntry == null) markEntry()
+      if (mode !== stage) activate(mode)
+    }
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('popstate', pop)
+    if (dirty) window.addEventListener('beforeunload', warn)
+    return () => {
+      window.removeEventListener('popstate', pop)
+      window.removeEventListener('beforeunload', warn)
+    }
+  }, [stage, dirty])
   const nav = (
     <nav aria-label="Mode">
       <button aria-pressed={stage === 'full'} onClick={() => switchTo('full')}>
@@ -609,15 +717,12 @@ function App() {
   const shared = { nav, showPaper: () => setOverlay('paper'), blocked: !!overlay }
   return (
     <>
-      <a className="skip-link" href="#content">
-        Skip to content
-      </a>
       <header className="brand-bar">
-        <a className="brand" href="#content">
+        <a className="brand" href="#content" aria-label="Kipper Academy · E5 Lab workspace">
           <img
             className="brand-logo night"
             src="/kipperdev-wordmark.png"
-            alt="kipperdev Academy"
+            alt=""
             width="783"
             height="248"
             loading="eager"
@@ -625,7 +730,7 @@ function App() {
           <img
             className="brand-logo ink"
             src="/kipperdev-wordmark-ink.png"
-            alt="kipperdev Academy"
+            alt=""
             width="783"
             height="248"
             loading="eager"
@@ -641,7 +746,7 @@ function App() {
               rel="noopener noreferrer"
               lang="pt-BR"
             >
-              Aprenda na KipperAcademy <ArrowUpRight aria-hidden="true" />
+              Aprenda na Kipper Academy <ArrowUpRight aria-hidden="true" />
             </a>
             <ThemeSelector />
           </div>
@@ -656,20 +761,33 @@ function App() {
       </header>
 
       {stage === 'full' ? (
-        <FullTraining {...shared} infer={(name) => switchTo('inference', name)} />
+        hosted ? (
+          <HostedTraining {...shared} onDirtyChange={setDirty} />
+        ) : (
+          <FullTraining {...shared} infer={(name) => switchTo('inference', name)} />
+        )
       ) : (
-        <Lab key={stage} stage={stage} switchTo={switchTo} {...shared} initialModel={model} />
+        <Lab
+          key={stage}
+          stage={stage}
+          switchTo={switchTo}
+          {...shared}
+          checkpoint={model}
+          setCheckpoint={setModel}
+          onDirtyChange={setDirty}
+        />
       )}
       {overlay === 'help' && (
         <Modal title="Using E5 Lab" close={() => setOverlay(null)}>
           <p>
             Use the arrow keys or the walkthrough to navigate. Switch pairs with the chevrons in the diagram.
-            Hover over the colored cells to read individual embedding coordinates.
+            Hover over the colored cells or focus a vector and use arrow keys to read its coordinates.
           </p>
           <p>
-            <strong>Full training</strong> starts with random weights. Download a dataset, then advance one
-            operation or one batch at a time. Auto-play repeats real SGD updates. Save a model before stopping
-            the local server.
+            <strong>Full training</strong> starts with random weights.{' '}
+            {hosted
+              ? 'Run 20 batches on the server, then replay each operation. For datasets, longer runs and saved models, use the local version.'
+              : 'Download a dataset, then advance one operation or one batch at a time. Auto-play repeats real SGD updates. Save a model before stopping the local server.'}
           </p>
           <p>
             <strong>Training</strong> uses four example pairs and the real small model. Apply an update in the
@@ -677,8 +795,10 @@ function App() {
             modes or stages discards updates.
           </p>
           <p>
-            <strong>Inference</strong> runs your own text locally using the original weights or a model you
-            saved. Nothing you enter is sent to a remote service.
+            <strong>Inference</strong>{' '}
+            {hosted
+              ? 'sends your inputs to the E5 Lab server for processing. Do not enter sensitive data. For private inference, run the lab locally.'
+              : 'runs your own text locally using the original weights or a model you saved. Nothing you enter is sent to a remote service.'}
           </p>
           <button className="link" onClick={() => setOverlay('paper')}>
             Lab vs. paper <ArrowRight />

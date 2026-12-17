@@ -1,0 +1,298 @@
+{
+  "local": [
+    {
+      "browser": "Chrome/159.0.8154.59",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "cpu": 1,
+      "connection": null,
+      "cache": false,
+      "api": "synthetic",
+      "samples": [
+        {
+          "lcp": 20,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 468294,
+          "decoded": 465594,
+          "pairControlReadyMs": 44.900000005960464
+        },
+        {
+          "lcp": 36,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 468294,
+          "decoded": 465594,
+          "pairControlReadyMs": 44.5
+        },
+        {
+          "lcp": 32,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 468294,
+          "decoded": 465594,
+          "pairControlReadyMs": 41.79999999701977
+        }
+      ],
+      "median": {
+        "lcp": 32,
+        "cls": 0,
+        "requests": 9,
+        "transfer": 468294,
+        "decoded": 465594,
+        "pairControlReadyMs": 44.5
+      },
+      "contrastFlags": []
+    },
+    {
+      "browser": "Chrome/159.0.8154.59",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "cpu": 1,
+      "connection": null,
+      "cache": false,
+      "api": "synthetic",
+      "samples": [
+        {
+          "lcp": 48,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 468294,
+          "decoded": 465594,
+          "pairControlReadyMs": 46
+        },
+        {
+          "lcp": 40,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 468294,
+          "decoded": 465594,
+          "pairControlReadyMs": 47.20000000298023
+        },
+        {
+          "lcp": 24,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 468294,
+          "decoded": 465594,
+          "pairControlReadyMs": 45.5
+        }
+      ],
+      "median": {
+        "lcp": 40,
+        "cls": 0,
+        "requests": 9,
+        "transfer": 468294,
+        "decoded": 465594,
+        "pairControlReadyMs": 46
+      },
+      "contrastFlags": []
+    },
+    {
+      "browser": "Chrome/159.0.8154.59",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "cpu": 4,
+      "connection": {
+        "download": 200000,
+        "upload": 93750,
+        "latency": 150
+      },
+      "cache": false,
+      "api": "synthetic",
+      "samples": [
+        {
+          "lcp": 1084,
+          "cls": 0,
+          "requests": 7,
+          "transfer": 420297,
+          "decoded": 418197,
+          "pairControlReadyMs": 2760.5
+        },
+        {
+          "lcp": 1100,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 468294,
+          "decoded": 465594,
+          "pairControlReadyMs": 2890.7999999970198
+        },
+        {
+          "lcp": 1232,
+          "cls": 0,
+          "requests": 7,
+          "transfer": 420297,
+          "decoded": 418197,
+          "pairControlReadyMs": 2918.60000000149
+        }
+      ],
+      "median": {
+        "lcp": 1100,
+        "cls": 0,
+        "requests": 7,
+        "transfer": 420297,
+        "decoded": 418197,
+        "pairControlReadyMs": 2890.7999999970198
+      },
+      "contrastFlags": []
+    }
+  ],
+  "hosted": [
+    {
+      "browser": "Chrome/159.0.8154.59",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "cpu": 1,
+      "connection": null,
+      "cache": false,
+      "api": "synthetic",
+      "samples": [
+        {
+          "lcp": 36,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 464160,
+          "decoded": 461460,
+          "pairControlReadyMs": 52.599999994039536
+        },
+        {
+          "lcp": 24,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 464160,
+          "decoded": 461460,
+          "pairControlReadyMs": 46.20000000298023
+        },
+        {
+          "lcp": 40,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 464160,
+          "decoded": 461460,
+          "pairControlReadyMs": 48.399999998509884
+        }
+      ],
+      "median": {
+        "lcp": 36,
+        "cls": 0,
+        "requests": 9,
+        "transfer": 464160,
+        "decoded": 461460,
+        "pairControlReadyMs": 48.399999998509884
+      },
+      "contrastFlags": []
+    },
+    {
+      "browser": "Chrome/159.0.8154.59",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "cpu": 1,
+      "connection": null,
+      "cache": false,
+      "api": "synthetic",
+      "samples": [
+        {
+          "lcp": 28,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 464160,
+          "decoded": 461460,
+          "pairControlReadyMs": 52
+        },
+        {
+          "lcp": 32,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 464160,
+          "decoded": 461460,
+          "pairControlReadyMs": 53.79999999701977
+        },
+        {
+          "lcp": 32,
+          "cls": 0,
+          "requests": 9,
+          "transfer": 464160,
+          "decoded": 461460,
+          "pairControlReadyMs": 40.900000005960464
+        }
+      ],
+      "median": {
+        "lcp": 32,
+        "cls": 0,
+        "requests": 9,
+        "transfer": 464160,
+        "decoded": 461460,
+        "pairControlReadyMs": 52
+      },
+      "contrastFlags": []
+    },
+    {
+      "browser": "Chrome/159.0.8154.59",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "cpu": 4,
+      "connection": {
+        "download": 200000,
+        "upload": 93750,
+        "latency": 150
+      },
+      "cache": false,
+      "api": "synthetic",
+      "samples": [
+        {
+          "lcp": 1076,
+          "cls": 0,
+          "requests": 7,
+          "transfer": 416163,
+          "decoded": 414063,
+          "pairControlReadyMs": 2714.6999999955297
+        },
+        {
+          "lcp": 1080,
+          "cls": 0,
+          "requests": 7,
+          "transfer": 416163,
+          "decoded": 414063,
+          "pairControlReadyMs": 2719.10000000149
+        },
+        {
+          "lcp": 1092,
+          "cls": 0,
+          "requests": 7,
+          "transfer": 416163,
+          "decoded": 414063,
+          "pairControlReadyMs": 2711.39999999851
+        }
+      ],
+      "median": {
+        "lcp": 1080,
+        "cls": 0,
+        "requests": 7,
+        "transfer": 416163,
+        "decoded": 414063,
+        "pairControlReadyMs": 2714.6999999955297
+      },
+      "contrastFlags": []
+    }
+  ]
+}

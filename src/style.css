@@ -107,13 +107,29 @@ body {
   font: 14px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
-h1 {
+.mode-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.mode-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.mode-heading h2 {
   font-size: 30px;
   line-height: 38px;
   font-weight: 700;
   letter-spacing: -0.035em;
 }
-h2 {
+.reading-dialog h2,
+.explanation h3,
+.inspector h3,
+.full-intro h3 {
   font-size: 20px;
   line-height: 28px;
   font-weight: 600;
@@ -255,6 +271,11 @@ select {
   --tone: var(--passage);
   --vector-low: var(--passage-low);
   --vector-high: var(--passage-high);
+}
+
+/* The jump target includes the sticky header, unlike controls inside the lab. */
+#content {
+  scroll-margin-top: calc(-1 * var(--header-height) - 8px);
 }
 
 /* Shell */
@@ -636,7 +657,6 @@ select {
 }
 @keyframes appear {
   from {
-    opacity: 0.25;
     transform: translateY(4px);
   }
 }
@@ -689,7 +709,7 @@ select {
   width: 16px;
   height: 16px;
 }
-.explanation h2 {
+.explanation h3 {
   margin-bottom: 8px;
 }
 .explanation p {
@@ -697,7 +717,7 @@ select {
   color: var(--muted);
   text-wrap: pretty;
 }
-footer {
+:where(.workspace-main) footer {
   display: flex;
   align-items: center;
   justify-content: space-between;

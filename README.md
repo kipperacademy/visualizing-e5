@@ -4,7 +4,19 @@ Como um mecanismo de busca encontra uma resposta em espanhol para uma pergunta e
 
 O **E5 Lab** é um laboratório interativo para entender como um modelo de *embeddings* aprende a comparar textos pelo significado. Você acompanha uma pergunta e um trecho de texto desde a entrada no modelo até a comparação entre dois vetores de 384 números. Depois, pode alterar os pesos do modelo e observar o que muda.
 
-O laboratório executa o [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small) na CPU do seu computador. As visualizações mostram valores calculados pelo próprio modelo. Em **Full training**, você treina um novo encoder do zero. Em **Training**, duas lições guiadas explicam as etapas descritas na seção 2 do artigo [Multilingual E5 Text Embeddings: A Technical Report](https://arxiv.org/pdf/2402.05672v1).
+**[Abrir o E5 Lab online](https://labs.e5.kipperacademy.com.br)** · Na versão web, o servidor executa o modelo. Em **Inference**, a pergunta e os trechos são enviados ao servidor. **Não envie dados pessoais ou confidenciais.** Para processar os textos no seu computador, [execute o laboratório localmente](#como-executar-localmente).
+
+Na web, **Training** permite aplicar atualizações guiadas. Em **Full training**, cada execução começa com pesos aleatórios e treina 20 lotes sobre 8 pares de exemplo. O servidor devolve os cálculos e descarta os pesos. O player revisita essas operações sem refazer o treino. Para baixar datasets, treinar por mais tempo, salvar e reutilizar pesos, use a versão local.
+
+Na versão local, o laboratório executa o [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small) na CPU do seu computador. As visualizações mostram valores calculados pelo próprio modelo. Em **Full training**, você treina um novo encoder do zero. Em **Training**, duas lições guiadas explicam as etapas descritas na seção 2 do artigo [Multilingual E5 Text Embeddings: A Technical Report](https://arxiv.org/pdf/2402.05672v1).
+
+<!-- Publicar os links abaixo somente após verificar os quatro guias na versão correspondente em produção. -->
+## Guias em inglês
+
+- [Inferência](https://labs.e5.kipperacademy.com.br/inference/): como o E5 ordena trechos em idiomas diferentes sem gerar uma resposta?
+- [Treinamento guiado](https://labs.e5.kipperacademy.com.br/training/): o que muda entre o pré-treinamento e o ajuste fino?
+- [Treinamento do zero](https://labs.e5.kipperacademy.com.br/full-training/): quais pesos mudam e o que você pode salvar localmente?
+- [Metodologia](https://labs.e5.kipperacademy.com.br/methodology/): em que os experimentos do laboratório diferem do estudo original?
 
 ## O que você vai entender
 
@@ -15,7 +27,7 @@ O laboratório executa o [Multilingual E5 Small](https://huggingface.co/intfloat
 - **Como o modelo aprende com os erros.** Veja como outros trechos do lote competem com a resposta esperada, como a função de perda (*loss*) mede o erro e como os gradientes orientam a atualização dos pesos.
 - **Qual é a diferença entre treinamento e inferência.** No treinamento, você altera os pesos. Na inferência, o modelo usa o que já aprendeu para ordenar os trechos que você forneceu, sem gerar uma resposta nova.
 
-## Como executar
+## Como executar localmente
 
 Você precisa de [uv](https://docs.astral.sh/uv/) e [Node.js](https://nodejs.org/) 22.12 ou superior com npm. Na raiz do projeto, execute:
 
@@ -87,7 +99,7 @@ Em **Combine losses**, compare as probabilidades do E5 com as do modelo professo
 
 Em **Inference**, escreva uma pergunta e de um a quatro trechos. Antes de executar, tente prever qual ficará em primeiro lugar. Depois, traduza apenas esse trecho para outro idioma e repita a busca. A pontuação mudou? E a ordem dos resultados?
 
-Use `←` e `→` para navegar, **Learn more** para ver a matemática de cada etapa e **Technical report** para consultar a metodologia do artigo. Em **Training** e **Inference**, **Auto-play** avança apenas a explicação. Só em **Full training** ele executa atualizações dos pesos.
+Use `←` e `→` para navegar, **Learn more** para ver a matemática de cada etapa e **Technical report** para consultar a metodologia do artigo. Em **Training** e **Inference**, **Auto-play** avança apenas a explicação. Em **Full training**, ele executa atualizações dos pesos na versão local e apenas reproduz os cálculos na versão web.
 
 ## O que muda em relação ao artigo
 
