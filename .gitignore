@@ -8,3 +8,6 @@ dist/
 .DS_Store
 .worktrees
 .e5-lab/
+.vercel
+.env*
+web-model/

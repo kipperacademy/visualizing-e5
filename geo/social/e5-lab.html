@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- Source for public/social/e5-lab.png. Capture at 1200 × 630 CSS pixels, 1×, after document.fonts.ready. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>E5 Lab social card</title>
+<style>
+  @font-face { font-family: Mona; src: url(../../public/fonts/mona-sans-latin.woff2); font-weight: 200 900 }
+  @font-face { font-family: Geist; src: url(../../public/fonts/geist-mono-latin.woff2); font-weight: 100 900 }
+  body { margin: 0; background: #100f17; color: #fbf7ff; font: 540 36px/1.22 Mona }
+  main {
+    position: relative; box-sizing: border-box; width: 1200px; height: 630px; padding: 56px 68px;
+    background: radial-gradient(ellipse 500px 440px at 77% 51%, #4d2475, transparent),
+                radial-gradient(ellipse 900px 610px at 52% -20%, #192349, transparent);
+  }
+  canvas { position: absolute; inset: 0 }
+  header { display: flex; align-items: center; gap: 11px; font: 630 28px Mona; letter-spacing: -.4px }
+  h1 { margin: 42px 0 0 -7px; font: 750 128px/1 Mona; letter-spacing: -3px }
+  h2 { margin: 4px 0 56px; font: 480 43px/1.2 Mona; letter-spacing: -.8px; color: #e0dbee }
+  p { margin: 24px 0; display: flex; gap: 20px; align-items: baseline; letter-spacing: -.5px }
+  b { font: 650 24px/1.5 Geist; letter-spacing: 1px; padding: 0 10px; border-radius: 7px; color: #91caff; background: #1d304d }
+  [lang=es] b { color: #dab0ff; background: #392154 }
+</style>
+<main>
+  <header><img src="../../public/favicon.png" width="32" alt=""> Kipper Academy</header>
+  <h1>E5 Lab</h1>
+  <h2>Multilingual embeddings</h2>
+  <p><b>EN</b>Why is the sky blue?</p>
+  <p lang="es"><b>ES</b>La atmósfera dispersa más<br>la luz azul que la roja.</p>
+  <canvas width="1200" height="630"></canvas>
+</main>
+<script>
+  const ctx = document.querySelector('canvas').getContext('2d')
+  const blue = '#82beff', purple = '#d2a5ff'
+  function dot(x, y, r, color) {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  for (let x = 600; x <= 1200; x += 24) {
+    for (let y = 15; y < 630; y += 24) dot(x, y, 1.2, '#d2a5ff30')
+  }
+  for (let i = 0; i < 17; i++) {
+    ctx.strokeStyle = '#82beff66'
+    ctx.beginPath()
+    ctx.moveTo(542 + i * 10, -10)
+    ctx.bezierCurveTo(670 + i * 4, 185, 470 + i * 11, 180 + i * 10, 918, 358)
+    ctx.stroke()
+    ctx.strokeStyle = '#d2a5ff66'
+    ctx.beginPath()
+    ctx.moveTo(838, 420)
+    ctx.bezierCurveTo(1010, 500 + i * 13, 1060 + i * 6, 240 + i * 12, 1210, 252 + i * 8)
+    ctx.stroke()
+  }
+  // Twelve layers in isometric projection, with two streams of light across the top.
+  for (let i = 11; i >= 0; i--) {
+    ctx.save()
+    ctx.transform(1, .49, -1, .49, 898, 168 + i * 25)
+    const gradient = ctx.createLinearGradient(-110, 110, 110, -110)
+    const colors = i === 0 ? ['#3177c6', '#5c46b0', '#932dba'] : ['#4789da', '#322279', '#963ad4']
+    colors.forEach((color, j) => gradient.addColorStop(j / 2, color))
+    ctx.beginPath()
+    ctx.roundRect(-113, -113, 226, 226, 23)
+    ctx.fillStyle = gradient
+    ctx.fill()
+    ctx.lineWidth = 2.4
+    ctx.strokeStyle = i === 0 ? '#f4deff' : '#d2a5ff'
+    ctx.stroke()
+    if (i === 0) {
+      for (let x = -6; x <= 6; x++) {
+        for (let y = -6; y <= 6; y++) {
+          const dist = Math.abs(Math.abs(x - y) - 3 - 2 * Math.sin((x + y) / 3))
+          dot(x * 15, y * 15, dist < 1 ? 5.6 : 2.9, dist < 1 ? '#fff' : x > y ? purple : blue)
+        }
+      }
+    }
+    ctx.restore()
+  }
+</script>
+</html>

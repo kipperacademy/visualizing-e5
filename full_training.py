@@ -15,7 +15,7 @@ from safetensors.torch import load_model, save_file
 from transformers import BertModel
 
 from corpora import CORPORA, pairs
-from engine import MODEL, REVISION, TEMPERATURE, TOKEN_LIMIT, objective, pool
+from engine import EXAMPLES, MODEL, REVISION, TEMPERATURE, TOKEN_LIMIT, objective, pool
 
 
 class Settings(BaseModel):
@@ -26,6 +26,8 @@ class Settings(BaseModel):
     @field_validator("datasets")
     @classmethod
     def distinct_sources(cls, keys):
+        if keys == ["examples"]:
+            return keys
         if not set(keys) <= CORPORA.keys() or len(set(keys)) != len(keys):
             raise ValueError("Select distinct datasets from the catalog.")
         return keys
@@ -80,7 +82,16 @@ class TrainingRun:
         self.progress = progress
         self.settings = progress.settings
         self.tokenizer = engine.tokenizer
-        self.data = [row for key in self.settings.datasets for row in pairs(root, key)]
+        if self.settings.datasets == ["examples"]:
+            self.data = [
+                ("Lab examples", pair["query"][1], pair["passage"][1])
+                for stage in EXAMPLES.values()
+                for pair in stage
+            ]
+        else:
+            self.data = [
+                (CORPORA[key].name, q, p) for key in self.settings.datasets for _, q, p in pairs(root, key)
+            ]
         self.batches = len(self.data) // self.settings.batchSize
         if not self.batches:
             raise ValueError("Not enough pairs for one batch.")
@@ -112,7 +123,7 @@ class TrainingRun:
         self.trace = {
             "epoch": self.epoch,
             "batch": index + 1,
-            "rows": [{"source": CORPORA[key].name, "query": q, "passage": p} for key, q, p in rows],
+            "rows": [{"source": name, "query": q, "passage": p} for name, q, p in rows],
             "tokens": [
                 self.tokenizer.convert_ids_to_tokens(ids[mask.bool()].tolist())
                 for ids, mask in zip(self.inputs.input_ids, self.inputs.attention_mask)

@@ -1,0 +1,658 @@
+{
+  "captured_utc": "2026-12-17",
+  "url": "https://labs.e5.kipperacademy.com.br/",
+  "method": "Production GET plus separate unthrottled Chrome sessions with browser cache disabled; two pre-interaction snapshots per viewport. Click states from desktop run 2; no inference or training submitted. Resource timing tuples: URL, transfer bytes, decoded body bytes, duration (ms). Word counts split innerText on whitespace. Click-state counts include underlying text when present.",
+  "response": {
+    "status": 200,
+    "ttfb_s": 0.06521,
+    "body_bytes": 1961,
+    "headers": [
+      "HTTP/2 200 ",
+      "accept-ranges: bytes",
+      "access-control-allow-origin: *",
+      "age: 41318",
+      "cache-control: public, max-age=0, must-revalidate",
+      "content-disposition: inline",
+      "content-type: text/html; charset=utf-8",
+      "date: Thu, 17 Dec 2026 11:12:27 GMT",
+      "etag: \"e6a8e12953ed928fbdf6ac5397ecd947\"",
+      "last-modified: Wed, 16 Dec 2026 23:43:48 GMT",
+      "server: Vercel",
+      "strict-transport-security: max-age=63072000",
+      "x-vercel-cache: HIT",
+      "content-length: 1961"
+    ],
+    "raw_body": "<body>\n    <div id=\"root\"></div>\n  </body>",
+    "title": "E5 Lab · Multilingual embeddings · Kipper Academy",
+    "description": "Explore multilingual E5 embeddings, from pre-training and fine-tuning to inference, in Kipper Academy’s interactive E5 Lab."
+  },
+  "discovery": {
+    "/robots.txt": "HTTP/2 404 ",
+    "/sitemap.xml": "HTTP/2 404 ",
+    "/sitemap_index.xml": "HTTP/2 404 ",
+    "/llms.txt": "HTTP/2 404 "
+  },
+  "runs": {
+    "desktop": {
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "viewportHeight": 900,
+      "lcp_ms": 536,
+      "cls": 0,
+      "paint": [
+        [
+          "first-paint",
+          536
+        ],
+        [
+          "first-contentful-paint",
+          536
+        ]
+      ],
+      "resources": [
+        [
+          "https://labs.e5.kipperacademy.com.br/fonts/mona-sans-latin.woff2",
+          40096,
+          39796,
+          35
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/assets/index-Dj5OOVG-.css",
+          9928,
+          35571,
+          40
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/assets/index-2Ych3U7n.js",
+          94843,
+          288568,
+          54
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/fonts/geist-mono-latin.woff2",
+          23408,
+          23108,
+          57
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          26435,
+          26135,
+          76
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          21562,
+          21262,
+          23
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/favicon.png",
+          1798,
+          1498,
+          20
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/api/training/pretrain?updates=0",
+          844488,
+          1769701,
+          69
+        ]
+      ]
+    },
+    "retest-desktop": {
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "viewportWidth": 1440,
+      "scrollWidth": 1440,
+      "viewportHeight": 900,
+      "lcp_ms": 184,
+      "cls": 0,
+      "paint": [
+        [
+          "first-paint",
+          156
+        ],
+        [
+          "first-contentful-paint",
+          184
+        ]
+      ],
+      "resources": [
+        [
+          "https://labs.e5.kipperacademy.com.br/fonts/mona-sans-latin.woff2",
+          40096,
+          39796,
+          78
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/assets/index-Dj5OOVG-.css",
+          9928,
+          35571,
+          55
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/fonts/geist-mono-latin.woff2",
+          23408,
+          23108,
+          62
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/assets/index-2Ych3U7n.js",
+          94843,
+          288568,
+          87
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          21562,
+          21262,
+          21
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          26435,
+          26135,
+          21
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/api/training/pretrain?updates=0",
+          844488,
+          1769701,
+          64
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/favicon.png",
+          1798,
+          1498,
+          18
+        ]
+      ]
+    },
+    "mobile": {
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "viewportWidth": 390,
+      "scrollWidth": 390,
+      "viewportHeight": 844,
+      "lcp_ms": 264,
+      "cls": 0,
+      "paint": [
+        [
+          "first-paint",
+          96
+        ],
+        [
+          "first-contentful-paint",
+          112
+        ]
+      ],
+      "resources": [
+        [
+          "https://labs.e5.kipperacademy.com.br/fonts/mona-sans-latin.woff2",
+          40096,
+          39796,
+          21
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/assets/index-Dj5OOVG-.css",
+          9928,
+          35571,
+          32
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/fonts/geist-mono-latin.woff2",
+          23408,
+          23108,
+          38
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/assets/index-2Ych3U7n.js",
+          94843,
+          288568,
+          49
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          26435,
+          26135,
+          20
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          21562,
+          21262,
+          25
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/api/training/pretrain?updates=0",
+          844488,
+          1769701,
+          64
+        ]
+      ]
+    },
+    "retest-mobile": {
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "viewportWidth": 390,
+      "scrollWidth": 390,
+      "viewportHeight": 844,
+      "lcp_ms": 184,
+      "cls": 0,
+      "paint": [
+        [
+          "first-paint",
+          76
+        ],
+        [
+          "first-contentful-paint",
+          100
+        ]
+      ],
+      "resources": [
+        [
+          "https://labs.e5.kipperacademy.com.br/fonts/mona-sans-latin.woff2",
+          40096,
+          39796,
+          38
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/assets/index-Dj5OOVG-.css",
+          9928,
+          35571,
+          18
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/fonts/geist-mono-latin.woff2",
+          23408,
+          23108,
+          23
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/assets/index-2Ych3U7n.js",
+          94843,
+          288568,
+          48
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          21562,
+          21262,
+          19
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          26435,
+          26135,
+          28
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/api/training/pretrain?updates=0",
+          844488,
+          1769701,
+          60
+        ]
+      ]
+    }
+  },
+  "states": {
+    "desktop": {
+      "url": "https://labs.e5.kipperacademy.com.br/",
+      "bodyWords": 138,
+      "mainWords": 86,
+      "headings": [
+        [
+          "H2",
+          "Walkthrough"
+        ],
+        [
+          "H1",
+          "Training pipeline"
+        ],
+        [
+          "H2",
+          "One encoder, two texts"
+        ]
+      ],
+      "links": [
+        [
+          "#content",
+          "Skip to content"
+        ],
+        [
+          "#content",
+          ""
+        ],
+        [
+          "https://www.kipperacademy.com.br/?utm_source=e5%20lab",
+          "Aprenda na KipperAcademy"
+        ]
+      ],
+      "images": [
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          "kipperdev Academy"
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          "kipperdev Academy"
+        ]
+      ],
+      "schema": 0,
+      "text": "Skip to content\nE5 Lab\nAprenda na KipperAcademy\nTechnical report\nFull training\nTraining\nInference\nWalkthrough\n1\nOverview\n2\nBuild a batch\n3\nTokenize text\n4\nEncode tokens\n5\nPool & normalize\n6\nCompare vectors\n7\nCompute loss\n8\nUpdate weights\nIn the paper\nText pairs\n~1B\nBatch size\n32K\nTraining steps\n30K\nmultilingual-e5-small\nTraining pipeline\n1\nPre-training\n2\nFine-tuning\nPair 1 / 4\nQuery\nEN\nWhy is the sky blue?\nQuery vector\n384D\nPassage\nES\nLa atmósfera dispersa más la luz azul que la roja.\nPassage vector\n384D\nShared encoder\n12 transformer layers\nStep 01 / 08\nLearn more\nOne encoder, two texts\n\nE5 turns each text into a vector of 384 numbers. Training pulls matching query and passage vectors closer together and pushes unrelated ones apart, even across languages.\n\nAuto-play\n0.5×\n1×\n1.5×\n2×\nBack\nNext step"
+    },
+    "mobile": {
+      "url": "https://labs.e5.kipperacademy.com.br/",
+      "bodyWords": 143,
+      "mainWords": 86,
+      "headings": [
+        [
+          "H2",
+          "Walkthrough"
+        ],
+        [
+          "H1",
+          "Training pipeline"
+        ],
+        [
+          "H2",
+          "One encoder, two texts"
+        ]
+      ],
+      "links": [
+        [
+          "#content",
+          "Skip to content"
+        ],
+        [
+          "#content",
+          ""
+        ],
+        [
+          "https://www.kipperacademy.com.br/?utm_source=e5%20lab",
+          "Aprenda na KipperAcademy"
+        ]
+      ],
+      "images": [
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          "kipperdev Academy"
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          "kipperdev Academy"
+        ]
+      ],
+      "schema": 0,
+      "text": "Skip to content\nE5 Lab\nAprenda na KipperAcademy\nFull training\nTraining\nInference\n01 · Overview\n02 · Build a batch\n03 · Tokenize text\n04 · Encode tokens\n05 · Pool & normalize\n06 · Compare vectors\n07 · Compute loss\n08 · Update weights\nIn the paper\nText pairs\n~1B\nBatch size\n32K\nTraining steps\n30K\nmultilingual-e5-small\nTraining pipeline\n1\nPre-training\n2\nFine-tuning\nPair 1 / 4\nQuery\nEN\nWhy is the sky blue?\nQuery vector\n384D\nPassage\nES\nLa atmósfera dispersa más la luz azul que la roja.\nPassage vector\n384D\nShared encoder\n12 transformer layers\nStep 01 / 08\nLearn more\nOne encoder, two texts\n\nE5 turns each text into a vector of 384 numbers. Training pulls matching query and passage vectors closer together and pushes unrelated ones apart, even across languages.\n\nAuto-play\n0.5×\n1×\n1.5×\n2×\nBack\nNext step"
+    },
+    "paper": {
+      "url": "https://labs.e5.kipperacademy.com.br/",
+      "bodyWords": 337,
+      "mainWords": 86,
+      "headings": [
+        [
+          "H2",
+          "Walkthrough"
+        ],
+        [
+          "H1",
+          "Training pipeline"
+        ],
+        [
+          "H2",
+          "One encoder, two texts"
+        ],
+        [
+          "H2",
+          "Technical report"
+        ],
+        [
+          "H3",
+          "1 · Weakly supervised pre-training"
+        ],
+        [
+          "H3",
+          "2 · Supervised fine-tuning"
+        ],
+        [
+          "H3",
+          "What runs here"
+        ]
+      ],
+      "links": [
+        [
+          "#content",
+          "Skip to content"
+        ],
+        [
+          "#content",
+          ""
+        ],
+        [
+          "https://www.kipperacademy.com.br/?utm_source=e5%20lab",
+          "Aprenda na KipperAcademy"
+        ],
+        [
+          "https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+          "mMARCO teacher scores"
+        ],
+        [
+          "https://arxiv.org/pdf/2402.05672v1",
+          "Open report PDF"
+        ],
+        [
+          "https://huggingface.co/intfloat/multilingual-e5-small",
+          "Model card"
+        ]
+      ],
+      "images": [
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          "kipperdev Academy"
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          "kipperdev Academy"
+        ]
+      ],
+      "schema": 0,
+      "text": "Skip to content\nE5 Lab\nAprenda na KipperAcademy\nTechnical report\nFull training\nTraining\nInference\nWalkthrough\n1\nOverview\n2\nBuild a batch\n3\nTokenize text\n4\nEncode tokens\n5\nPool & normalize\n6\nCompare vectors\n7\nCompute loss\n8\nUpdate weights\nIn the paper\nText pairs\n~1B\nBatch size\n32K\nTraining steps\n30K\nmultilingual-e5-small\nTraining pipeline\n1\nPre-training\n2\nFine-tuning\nPair 1 / 4\nQuery\nEN\nWhy is the sky blue?\nQuery vector\n384D\nPassage\nES\nLa atmósfera dispersa más la luz azul que la roja.\nPassage vector\n384D\nShared encoder\n12 transformer layers\nStep 01 / 08\nLearn more\nOne encoder, two texts\n\nE5 turns each text into a vector of 384 numbers. Training pulls matching query and passage vectors closer together and pushes unrelated ones apart, even across languages.\n\nAuto-play\n0.5×\n1×\n1.5×\n2×\nBack\nNext step\nTechnical report\n\nMultilingual E5 Text Embeddings: A Technical Report\nWang et al., 2024 · Section 2, Tables 1 & 2\n\n1 · Weakly supervised pre-training\n\nStarting from multilingual MiniLM, the authors train for 30K steps with batches of 32K pairs. They use InfoNCE with only in-batch negatives.\n\n~1 billion pairs · Table 1\n\nWikipedia 150M, mC4 160M, Multilingual CC News 160M, NLLB 160M, Reddit 160M, S2ORC 50M, StackExchange 50M, xP3 80M, miscellaneous SBERT data 10M.\n\n2 · Supervised fine-tuning\n\nTraining continues on labeled pairs, adding mined hard negatives and knowledge distillation from a cross-encoder. The separate large-instruct recipe does not apply to E5-small.\n\n~1.6 million pairs · Table 2\nWhat runs here\n\nBoth lessons start independently from the released E5-small checkpoint. We use four illustrative pairs, no dropout and SGD on layer 12 only. Fine-tuning uses precomputed mMARCO teacher scores and a 50/50 loss mix. These are teaching choices, not a reproduction of the training run.\n\nFull training is a separate experiment: the original tokenizer, random weights, all 12 layers and the embedding tables, dropout, and InfoNCE on eight example pairs. It does not reproduce the authors’ dataset mix, MiniLM initialization or teacher stage.\n\nOpen report PDF\nModel card"
+    },
+    "help": {
+      "url": "https://labs.e5.kipperacademy.com.br/",
+      "bodyWords": 257,
+      "mainWords": 86,
+      "headings": [
+        [
+          "H2",
+          "Walkthrough"
+        ],
+        [
+          "H1",
+          "Training pipeline"
+        ],
+        [
+          "H2",
+          "One encoder, two texts"
+        ],
+        [
+          "H2",
+          "Using E5 Lab"
+        ]
+      ],
+      "links": [
+        [
+          "#content",
+          "Skip to content"
+        ],
+        [
+          "#content",
+          ""
+        ],
+        [
+          "https://www.kipperacademy.com.br/?utm_source=e5%20lab",
+          "Aprenda na KipperAcademy"
+        ]
+      ],
+      "images": [
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          "kipperdev Academy"
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          "kipperdev Academy"
+        ]
+      ],
+      "schema": 0,
+      "text": "Skip to content\nE5 Lab\nAprenda na KipperAcademy\nTechnical report\nFull training\nTraining\nInference\nWalkthrough\n1\nOverview\n2\nBuild a batch\n3\nTokenize text\n4\nEncode tokens\n5\nPool & normalize\n6\nCompare vectors\n7\nCompute loss\n8\nUpdate weights\nIn the paper\nText pairs\n~1B\nBatch size\n32K\nTraining steps\n30K\nmultilingual-e5-small\nTraining pipeline\n1\nPre-training\n2\nFine-tuning\nPair 1 / 4\nQuery\nEN\nWhy is the sky blue?\nQuery vector\n384D\nPassage\nES\nLa atmósfera dispersa más la luz azul que la roja.\nPassage vector\n384D\nShared encoder\n12 transformer layers\nStep 01 / 08\nLearn more\nOne encoder, two texts\n\nE5 turns each text into a vector of 384 numbers. Training pulls matching query and passage vectors closer together and pushes unrelated ones apart, even across languages.\n\nAuto-play\n0.5×\n1×\n1.5×\n2×\nBack\nNext step\nUsing E5 Lab\n\nUse the arrow keys or the walkthrough to navigate. Switch pairs with the chevrons in the diagram. Hover over the colored cells to read individual embedding coordinates.\n\nFull training starts with random weights. Run 20 batches on the server, then replay each operation. For datasets, longer runs and saved models, use the local version.\n\nTraining uses four example pairs and the real small model. Apply an update in the final step, then revisit earlier steps to see the new scores. Each stage is independent; switching modes or stages discards updates.\n\nInference sends your inputs to the E5 Lab server for processing. Do not enter sensitive data. For private inference, run the lab locally.\n\nLab vs. paper"
+    },
+    "lesson": {
+      "url": "https://labs.e5.kipperacademy.com.br/",
+      "bodyWords": 235,
+      "mainWords": 86,
+      "headings": [
+        [
+          "H2",
+          "Walkthrough"
+        ],
+        [
+          "H1",
+          "Training pipeline"
+        ],
+        [
+          "H2",
+          "One encoder, two texts"
+        ],
+        [
+          "H2",
+          "Why share an encoder?"
+        ]
+      ],
+      "links": [
+        [
+          "#content",
+          "Skip to content"
+        ],
+        [
+          "#content",
+          ""
+        ],
+        [
+          "https://www.kipperacademy.com.br/?utm_source=e5%20lab",
+          "Aprenda na KipperAcademy"
+        ]
+      ],
+      "images": [
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          "kipperdev Academy"
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          "kipperdev Academy"
+        ]
+      ],
+      "schema": 0,
+      "text": "Skip to content\nE5 Lab\nAprenda na KipperAcademy\nTechnical report\nFull training\nTraining\nInference\nWalkthrough\n1\nOverview\n2\nBuild a batch\n3\nTokenize text\n4\nEncode tokens\n5\nPool & normalize\n6\nCompare vectors\n7\nCompute loss\n8\nUpdate weights\nIn the paper\nText pairs\n~1B\nBatch size\n32K\nTraining steps\n30K\nmultilingual-e5-small\nTraining pipeline\n1\nPre-training\n2\nFine-tuning\nPair 1 / 4\nQuery\nEN\nWhy is the sky blue?\nQuery vector\n384D\nPassage\nES\nLa atmósfera dispersa más la luz azul que la roja.\nPassage vector\n384D\nShared encoder\n12 transformer layers\nStep 01 / 08\nLearn more\nOne encoder, two texts\n\nE5 turns each text into a vector of 384 numbers. Training pulls matching query and passage vectors closer together and pushes unrelated ones apart, even across languages.\n\nAuto-play\n0.5×\n1×\n1.5×\n2×\nBack\nNext step\nWhy share an encoder?\n\nWith one set of weights, both sides learn to use a common coordinate system. A question in English can point in a similar direction to an answer in Spanish. The two texts never attend to one another. Their first interaction is the comparison of the finished vectors. Both branches send gradients to the same weights. Each colored cell shows one coordinate; darker means a larger signed value. This lab uses four example pairs and the released E5-small weights to demonstrate the training objective.\n\nquery → E5(θ) → q passage → E5(θ) → p"
+    },
+    "inference": {
+      "url": "https://labs.e5.kipperacademy.com.br/",
+      "bodyWords": 122,
+      "mainWords": 79,
+      "headings": [
+        [
+          "H2",
+          "Walkthrough"
+        ],
+        [
+          "H1",
+          "Inference pipeline"
+        ],
+        [
+          "H2",
+          "Ask a question in any language"
+        ]
+      ],
+      "links": [
+        [
+          "#content",
+          "Skip to content"
+        ],
+        [
+          "#content",
+          ""
+        ],
+        [
+          "https://www.kipperacademy.com.br/?utm_source=e5%20lab",
+          "Aprenda na KipperAcademy"
+        ]
+      ],
+      "images": [
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          "kipperdev Academy"
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          "kipperdev Academy"
+        ]
+      ],
+      "schema": 0,
+      "text": "Skip to content\nE5 Lab\nAprenda na KipperAcademy\nTechnical report\nFull training\nTraining\nInference\nWalkthrough\n1\nEnter texts\n2\nTokenize text\n3\nEncode tokens\n4\nPool & normalize\n5\nCompare vectors\n6\nRank results\nModel details\nParameters\n118M\nEncoder layers\n12\nDimensions\n384\nmultilingual-e5-small\nInference pipeline\nServer inference · Original weights\nQuery\nTry another example\nPassages\nAdd passage\nP1\nP2\nP3\nTexts are sent to the E5 Lab server. Avoid sensitive data. Max 64 tokens per text.\nStep 01 / 06\nLearn more\nAsk a question in any language\n\nWrite a query and up to four candidate passages, then run E5. You’ll trace how the selected model ranks the passages without changing any weights.\n\nAuto-play\n0.5×\n1×\n1.5×\n2×\nBack\nRun inference"
+    },
+    "full": {
+      "url": "https://labs.e5.kipperacademy.com.br/",
+      "bodyWords": 157,
+      "mainWords": 115,
+      "headings": [
+        [
+          "H2",
+          "Training loop"
+        ],
+        [
+          "H1",
+          "Full training"
+        ],
+        [
+          "H2",
+          "Start with random weights"
+        ],
+        [
+          "H2",
+          "Training pairs"
+        ]
+      ],
+      "links": [
+        [
+          "#content",
+          "Skip to content"
+        ],
+        [
+          "#content",
+          ""
+        ],
+        [
+          "https://www.kipperacademy.com.br/?utm_source=e5%20lab",
+          "Aprenda na KipperAcademy"
+        ],
+        [
+          "https://github.com/kipperacademy/visualizing-e5#readme",
+          "Run locally"
+        ]
+      ],
+      "images": [
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark.png",
+          "kipperdev Academy"
+        ],
+        [
+          "https://labs.e5.kipperacademy.com.br/kipperdev-wordmark-ink.png",
+          "kipperdev Academy"
+        ]
+      ],
+      "schema": 0,
+      "text": "Skip to content\nE5 Lab\nAprenda na KipperAcademy\nTechnical report\nFull training\nTraining\nInference\nTraining loop\n1\nBuild a batch\n2\nEncode texts\n3\nCompute loss\n4\nBackpropagate\n5\nUpdate weights\nLab vs. paper\nTrainable\n117.5M\nLayers\n12 / 12\nObjective\nInfoNCE\nmultilingual-e5-small · Server CPU\nFull training\nStart with random weights\n\nTrain all 12 layers and the embedding tables on the server. The model sees eight multilingual pairs in batches of four. After 10 passes through the data, inspect the loss, gradients and weight changes for every batch.\n\nTraining pairs\nPair 1 / 8\n\nEach query has one correct match. The three other passages in its batch act as negatives.\n\nQuery\nEN\n\nWhy is the sky blue?\n\nPassage\nES\n\nLa atmósfera dispersa más la luz azul que la roja.\n\nLearning rate\n0.0001\n0.0005\n0.001\nTrain 20 batches\n\nThis exercise keeps the calculations, not the weights. Run locally to download datasets, train for longer and save models."
+    }
+  }
+}

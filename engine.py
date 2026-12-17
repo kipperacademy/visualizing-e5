@@ -62,23 +62,23 @@ def mine(rows, vectors):
 
 
 class Experiment:
-    def __init__(self):
+    def __init__(self, model_dir=None):
         torch.set_num_threads(min(torch.get_num_threads(), 4))
         # Prefer the pinned local snapshot, even without a network connection.
         for offline in [True, False]:
             try:
                 args = {"revision": REVISION, "local_files_only": offline}
-                self.tokenizer = AutoTokenizer.from_pretrained(MODEL, **args)
+                self.tokenizer = AutoTokenizer.from_pretrained(model_dir or MODEL, **args)
                 self.encoder = (
                     AutoModel.from_pretrained(
-                        MODEL, **args, attn_implementation="eager", use_safetensors=True
+                        model_dir or MODEL, **args, attn_implementation="eager", use_safetensors=True
                     )
                     .eval()
                     .requires_grad_(False)
                 )
                 break
             except OSError:
-                if not offline:
+                if model_dir or not offline:
                     raise
 
     def encode(self, texts, n, encoder=None):

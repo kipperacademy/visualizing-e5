@@ -1,3 +1,5 @@
+import trainingExamples from '../examples.json'
+
 export type Stage = 'pretrain' | 'finetune' | 'inference'
 export type Trace = {
   text: string
@@ -28,32 +30,43 @@ export type Training = {
 export type Run = { traces: Trace[]; scores: number[][]; training?: Training }
 export type Input = { query: string; passages: string[] }
 
-export const examples: Input[] = [
+const samples = [
   {
-    query: 'What causes ocean tides?',
+    query: ['en', 'What causes ocean tides?'],
     passages: [
-      'La lumière du Soleil met huit minutes à atteindre la Terre.',
-      'Ocean tides are driven by the gravitational pull of the Moon and the Sun.',
-      'La superficie del océano cubre el 71 % de la Tierra.',
+      ['fr', 'La lumière du Soleil met huit minutes à atteindre la Terre.'],
+      ['en', 'Ocean tides are driven by the gravitational pull of the Moon and the Sun.'],
+      ['es', 'La superficie del océano cubre el 71 % de la Tierra.'],
     ],
   },
   {
-    query: 'Where is the Eiffel Tower?',
+    query: ['en', 'Where is the Eiffel Tower?'],
     passages: [
-      'La tour Eiffel se trouve à Paris, en France.',
-      'O Coliseu fica em Roma, na Itália.',
-      'The Eiffel Tower was completed in 1889.',
+      ['fr', 'La tour Eiffel se trouve à Paris, en France.'],
+      ['pt', 'O Coliseu fica em Roma, na Itália.'],
+      ['en', 'The Eiffel Tower was completed in 1889.'],
     ],
   },
   {
-    query: 'Como fazer café?',
+    query: ['pt', 'Como fazer café?'],
     passages: [
-      'El té verde se prepara con agua caliente.',
-      'To brew coffee, pour hot water over ground coffee beans.',
-      'O café é uma das principais exportações do Brasil.',
+      ['es', 'El té verde se prepara con agua caliente.'],
+      ['en', 'To brew coffee, pour hot water over ground coffee beans.'],
+      ['pt', 'O café é uma das principais exportações do Brasil.'],
     ],
   },
-]
+] as const
+
+// Keep language metadata out of inference requests. Only label exact sample texts.
+const sampleLanguages = new Map<string, string>()
+for (const { query, passage } of [...trainingExamples.pretrain, ...trainingExamples.finetune]) {
+  for (const [lang, text] of [query, passage]) sampleLanguages.set(text, lang.toLowerCase())
+}
+export const examples: Input[] = samples.map(({ query, passages }) => {
+  for (const [lang, text] of [query, ...passages]) sampleLanguages.set(text, lang)
+  return { query: query[1], passages: passages.map((p) => p[1]) }
+})
+export const sampleLanguage = (text: string) => sampleLanguages.get(text)
 
 const shared = [
   {
@@ -98,9 +111,9 @@ export function lessons(stage: Stage) {
       {
         id: 'input',
         label: 'Enter texts',
-        title: 'Ask a question in any language',
+        title: 'Try a question in a supported language',
         description:
-          'Write a query and up to four candidate passages, then run E5 locally. You’ll trace how the selected model ranks the passages without changing any weights.',
+          'Enter a query and one to four passages. The selected model ranks them without changing its weights. The original model covers 100 languages, but quality varies, especially for low-resource languages.',
         question: 'What is inference?',
         detail:
           'Training changes the model. Inference uses the weights as they are. For retrieval, E5 embeds the question and each candidate independently. A search engine can store passage vectors ahead of time, so only a new query needs to go through the encoder at search time. The model retrieves text; it does not write an answer.',
@@ -137,7 +150,7 @@ export function lessons(stage: Stage) {
       title: 'One encoder, two texts',
       description: fine
         ? 'In stage two, E5 learns from labeled examples. The same encoder turns a query and its correct passage into vectors. Hard negatives and a teacher model help refine what counts as a match.'
-        : 'E5 turns each text into a vector of 384 numbers. Training pulls matching query and passage vectors closer together and pushes unrelated ones apart, even across languages.',
+        : 'Multilingual E5 Small turns each text into a vector of 384 numbers. Training pulls matching query and passage vectors closer together and pushes unrelated ones apart, even across languages.',
       question: fine ? 'What changed in stage two?' : 'Why share an encoder?',
       detail: fine
         ? 'The report continues from the pre-trained weights, with about 1.6 million labeled pairs. Other passages in the batch still serve as negatives. Mined hard negatives and a cross-encoder teacher give extra supervision. Here you can try the method on a fresh copy of the released checkpoint, not an unpublished intermediate model.'

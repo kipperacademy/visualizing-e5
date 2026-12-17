@@ -86,7 +86,7 @@
   height: 16px;
 }
 
-/* Local inference */
+/* Inference */
 .inputs .line {
   margin-bottom: 7px;
 }
@@ -132,7 +132,15 @@
 }
 .inputs small {
   display: block;
+  font-size: 14px;
   margin-top: 14px;
+}
+
+.inputs small strong {
+  color: var(--text);
+}
+.update summary {
+  padding-block: 8px;
 }
 
 /* Batch, token and attention inspectors */

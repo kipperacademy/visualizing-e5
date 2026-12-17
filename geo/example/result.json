@@ -1,0 +1,74 @@
+{
+  "codeRef": "sha256:45dc6a5f508bdc9480d1c0ecf2da0bd808417e261951851280b1b70743037e04",
+  "model": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "tokenizer": "XLMRobertaTokenizerFast",
+  "stage": "pretrain",
+  "optimizer": "SGD",
+  "learningRate": 0.001,
+  "trainableLayer": 12,
+  "temperature": 0.01,
+  "metric": "cosine similarity",
+  "pairs": [
+    {
+      "query": [
+        "EN",
+        "Why is the sky blue?"
+      ],
+      "passage": [
+        "ES",
+        "La atmósfera dispersa más la luz azul que la roja."
+      ]
+    },
+    {
+      "query": [
+        "PT",
+        "Por que o pôr do sol é vermelho?"
+      ],
+      "passage": [
+        "EN",
+        "At sunset, light crosses more air, scattering blue and leaving red."
+      ]
+    },
+    {
+      "query": [
+        "FR",
+        "Les phases de la Lune"
+      ],
+      "passage": [
+        "EN",
+        "We see different portions of the Moon’s sunlit half as it orbits Earth."
+      ]
+    },
+    {
+      "query": [
+        "EN",
+        "What causes ocean tides?"
+      ],
+      "passage": [
+        "PT",
+        "As marés são causadas pela atração da Lua e do Sol."
+      ]
+    }
+  ],
+  "before": {
+    "updates": 0,
+    "scores": [
+      0.8206160068511963,
+      0.8761939406394958,
+      0.8496775031089783,
+      0.8174580335617065
+    ],
+    "rank": 3
+  },
+  "after": {
+    "updates": 1,
+    "scores": [
+      0.827195405960083,
+      0.8778414130210876,
+      0.8522200584411621,
+      0.8209874033927917
+    ],
+    "rank": 3
+  }
+}

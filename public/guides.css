@@ -1,0 +1,143 @@
+/* Standalone pages share the workbench palette even when the app bundle is unavailable. */
+@font-face {
+  font-family: 'Mona Sans';
+  src: url('/fonts/mona-sans-latin.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --guide-bg: #111;
+  --guide-ink: #f1f1f1;
+  --guide-muted: #c9c6ce;
+  --guide-line: #38353c;
+  --guide-link: #d2a5ff;
+}
+:root[data-theme='light'] {
+  --guide-bg: #fbf6ea;
+  --guide-ink: #1c1426;
+  --guide-muted: #51465a;
+  --guide-line: #bfb19f;
+  --guide-link: #6b24a0;
+}
+body {
+  margin: 0;
+  background: var(--guide-bg);
+  color: var(--guide-ink);
+}
+.guide-text, .guide-skip {
+  font: 400 1rem/1.65 'Mona Sans', Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.guide-text {
+  box-sizing: border-box;
+  width: min(100%, 52rem);
+  padding: 0 clamp(1rem, 4vw, 2rem);
+  margin: auto;
+}
+.guide-text a {
+  color: var(--guide-link);
+  text-underline-offset: 0.2em;
+}
+.guide-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px;
+  background: var(--guide-ink);
+  color: var(--guide-bg);
+  transform: translateY(-150%);
+}
+.guide-skip:focus { transform: none; }
+.guide-text :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.guide-nav, .guide-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.guide-nav {
+  padding-block: 6px;
+  border-bottom: 1px solid var(--guide-line);
+  margin-bottom: 1.5rem;
+}
+.guide-nav a, .guide-actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--guide-muted);
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+.guide-nav a:first-child { font-size: 1.1rem; font-weight: 700; margin-right: auto; }
+.guide-nav a[aria-current] { color: var(--guide-link); }
+.guide-nav a:hover, .guide-nav a[aria-current] { text-decoration: underline; }
+.guide-actions { margin-top: 1rem; gap: 0.5rem; }
+.guide-actions a {
+  border-radius: 7px;
+  background: #6b24a0;
+  color: white;
+  padding-inline: 1rem;
+}
+.guide-actions a:hover { background: #51007a; }
+.guide-text :is(h1, h2, h3) {
+  margin: 0;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.guide-text h1 { font-size: clamp(1.85rem, 5vw, 2.75rem); }
+.guide-text h2 { font-size: 1.5rem; }
+.guide-text h3 { font-size: 1.15rem; margin-top: 1.5rem; }
+.guide-text p, .guide-text :is(ol, ul) { margin: 0.85rem 0 0; }
+.guide-text :is(ol, ul) { padding-left: 1.4rem; }
+.guide-text li + li { margin-top: 0.6rem; }
+.guide-text code { font: 0.92em 'Geist Mono', monospace; }
+.guide-intro p { color: var(--guide-muted); font-size: 1.1rem; }
+.guide-article { padding-bottom: 3rem; }
+.guide-article section, .guide-credits {
+  border-top: 1px solid var(--guide-line);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+.guide-table { overflow: auto; }
+.guide-text table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.guide-text :is(th, td, caption) {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--guide-line);
+}
+.guide-text caption { color: var(--guide-muted); }
+.guide-text tbody th { font-weight: 500; }
+.guide-table table { min-width: 33rem; }
+#experiment td { white-space: nowrap; }
+.lab-document .guide-intro { width: min(100%, 80rem); padding-bottom: 1rem; }
+.lab-document .guide-nav { margin-bottom: 0.8rem; }
+#root:not(:empty) + .guide-fallback { display: none; }
+@media (scripting: enabled) {
+  /* Reserve the workspace while its module loads. No-JS readers go straight to the example. */
+  .lab-document #content { min-height: 100dvh; }
+}
+.lab-document h1 { font-size: clamp(1.4rem, 3vw, 1.85rem); }
+.lab-document .guide-intro p { margin-top: 0.4rem; font-size: 1rem; line-height: 1.5; }
+@media (min-width: 960px) {
+  .lab-document .guide-intro { display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; }
+  .lab-document .guide-nav { grid-column: 1 / -1; }
+  .lab-document .guide-actions { grid-column: 2; grid-row: 2 / 4; margin: 0; }
+}
+@media (max-width: 580px) {
+  .guide-nav { column-gap: 0.8rem; justify-content: center; }
+  .guide-nav a:first-child { margin-right: 0; }
+  .guide-text :is(th, td, caption) { padding-inline: 0.25rem; font-size: 0.9rem; }
+}
+@media (forced-colors: active) {
+  .guide-actions a { border: 1px solid ButtonText; }
+}

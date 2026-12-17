@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight, ChevronDown, FileText, MessageSquareText } from 'lucide-react'
-import { fmt, pct } from './lessons'
+import { fmt, pct, sampleLanguage } from './lessons'
 import { Pager } from './Steps'
 import { VectorCard } from './Overview'
 
@@ -75,10 +75,18 @@ function lossSeries(values: number[], windowSize: number) {
   return { raw: line(values), trend: line(averages), averages, max, x, y }
 }
 
-export function LossChart({ values, pending }: { values: number[]; pending?: number }) {
+export function LossChart({
+  values,
+  pending,
+  selected,
+}: {
+  values: number[]
+  pending?: number
+  selected?: number
+}) {
   const [focus, setFocus] = useState<number | null>(null)
   const n = values.length
-  const ix = Math.min(focus ?? n - 1, n - 1)
+  const ix = Math.min(focus ?? selected ?? n - 1, n - 1)
   const [windowSize, setWindowSize] = useState(10)
   const preview = focus === null && pending !== undefined
   const displayed = preview ? pending : values[ix]
@@ -92,7 +100,11 @@ export function LossChart({ values, pending }: { values: number[]; pending?: num
       <div className="loss-summary">
         <div>
           <span className="eyebrow">
-            {preview ? 'Batch loss' : focus === null ? 'Training loss' : 'Update ' + count(ix + 1)}
+            {preview
+              ? 'Batch loss'
+              : focus === null && selected === undefined
+                ? 'Training loss'
+                : 'Update ' + count(ix + 1)}
           </span>
           <strong>{displayed !== undefined ? fmt(displayed) : '—'}</strong>
         </div>
@@ -106,7 +118,7 @@ export function LossChart({ values, pending }: { values: number[]; pending?: num
               value={windowSize}
               onChange={(e) => setWindowSize(+e.target.value)}
             >
-              {[10, 25, 50, 100].map((size) => (
+              {(selected === undefined ? [10, 25, 50, 100] : [2, 5, 10, 20]).map((size) => (
                 <option key={size} value={size}>
                   {size}-step avg
                 </option>
@@ -130,7 +142,7 @@ export function LossChart({ values, pending }: { values: number[]; pending?: num
             className="plot-interaction"
             tabIndex={0}
             role="slider"
-            aria-label="Loss by update"
+            aria-label={`Loss by update: ${fmt(values[0])} first, ${fmt(values[n - 1])} latest`}
             aria-valuemin={1}
             aria-valuemax={n}
             aria-valuenow={ix + 1}
@@ -141,13 +153,22 @@ export function LossChart({ values, pending }: { values: number[]; pending?: num
                 Math.max(0, Math.min(n - 1, Math.round(((e.clientX - box.left) / box.width) * (n - 1)))),
               )
             }}
-            onPointerLeave={() => setFocus(null)}
+            onPointerLeave={(e) => {
+              if (!e.currentTarget.matches(':focus')) setFocus(null)
+            }}
             onBlur={() => setFocus(null)}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                e.preventDefault()
-                setFocus(Math.max(0, Math.min(n - 1, ix + (e.key === 'ArrowRight' ? 1 : -1))))
-              }
+              const to = {
+                Home: 0,
+                End: n - 1,
+                ArrowUp: ix + 1,
+                ArrowRight: ix + 1,
+                ArrowDown: ix - 1,
+                ArrowLeft: ix - 1,
+              }[e.key]
+              if (to === undefined) return
+              e.preventDefault()
+              setFocus(Math.max(0, Math.min(n - 1, to)))
             }}
           >
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -199,7 +220,9 @@ function Pair({ trace, pair }: { trace: Trace; pair: number }) {
               {i ? 'Passage' : 'Query'} {pair + 1}
               <small>{row.source}</small>
             </div>
-            <p dir="auto">{value}</p>
+            <p dir="auto" tabIndex={0} lang={sampleLanguage(value)}>
+              {value}
+            </p>
             <details>
               <summary>{tokens.length} input tokens</summary>
               <code>{tokens.join(' ')}</code>
@@ -282,9 +305,19 @@ function Calculation({ trace, pair }: { trace: Trace; pair: number }) {
 
 function Gradients({ values }: { values: number[] }) {
   return (
-    <div className="gradients">
+    <div
+      className="gradients"
+      role="region"
+      tabIndex={0}
+      aria-label="Gradient L2 norms for embeddings and layers 1 to 12"
+    >
       {values.map((v, i) => (
-        <div key={i} title={'Gradient norm: ' + v}>
+        <div
+          key={i}
+          role="img"
+          aria-label={`${i ? 'Layer ' + i : 'Embeddings'}: ${v}`}
+          title={'Gradient norm: ' + v}
+        >
           <span>{fmt(v, 2)}</span>
           <i style={{ height: (90 * v) / (Math.max(...values) || 1) + 'px' }} />
           <b>{i ? 'L' + i : 'Emb'}</b>
@@ -340,7 +373,7 @@ export function Inspector({ run, view, showLoss }: { run: Snapshot; view: Phase;
           <div className="eyebrow">
             Epoch {trace.epoch} · Batch {count(trace.batch)} / {count(run.batches)}
           </div>
-          <h2>{labels[view]}</h2>
+          <h3>{labels[view]}</h3>
         </div>
         {view === 'backward' || view === 'update' ? (
           <button className="link" onClick={showLoss}>
